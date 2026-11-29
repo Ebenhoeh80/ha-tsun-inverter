@@ -5,7 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 
+English version: [CHANGELOG.en.md](CHANGELOG.en.md).
+
 ## [Unreleased]
+
+## 0.3.1 - 2026-11-29
+
+### Fixed
+
+- Der CI-Testjob brach mit `RuntimeError: httpx was already imported; call alias_httpx() before any import httpx` ab. Ursache war nicht der Integrationscode, sondern das automatisch geladene `respx`-Pytest-Plugin: Es importierte `httpx` beim Laden der Entry-Points, bevor Home Assistant seinen `httpx2`-Alias installieren konnte.
+- `addopts = "-p no:respx"` in `pyproject.toml` deaktiviert nur dieses automatisch geladene Plugin. Die HTTP-Mocks von `pytest-homeassistant` nutzen `respx` weiterhin direkt; die Tests benötigen kein `respx_mock`.
+- Keine Änderung an Entitäten, MQTT-Verhalten, Manifest-Abhängigkeiten oder Einrichtung. Für bestehende Installationen ist kein erneuter Einrichtungsdialog nötig.
+- Prüfung: Ruff, Ruff-Format, MyPy und 61 Tests lokal grün; vollständig grüner CI-Lauf nach dem Push vor dem Tag.
+
+### English
+
+- The CI test job failed with `RuntimeError: httpx was already imported; call alias_httpx() before any import httpx`. The cause was not the integration code but the auto-loaded `respx` pytest plugin: it imported `httpx` while loading entry points, before Home Assistant could install its `httpx2` alias.
+- `addopts = "-p no:respx"` in `pyproject.toml` disables only that auto-loaded plugin. `pytest-homeassistant`'s HTTP mocks still use `respx` directly; the tests do not need `respx_mock`.
+- No change to entities, MQTT behaviour, manifest dependencies or setup. Existing installations need no re-setup.
+- Checks: Ruff, Ruff format, MyPy and 61 tests green locally; a fully green CI run after the push precedes the tag.
 
 ## 0.3.0 - 2026-11-22
 

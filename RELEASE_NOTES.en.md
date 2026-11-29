@@ -1,0 +1,108 @@
+Deutsche Fassung: [RELEASE_NOTES.md](RELEASE_NOTES.md).
+
+# TSUN Inverter - Release Notes
+
+## 0.3.1 - 2026-11-29
+
+- **Version:** 0.3.1
+- **Date:** 2026-11-29
+- **Repository:** https://github.com/Ebenhoeh80/ha-tsun-inverter
+- **Manifest version:** 0.3.1
+
+### Main changes
+
+- The CI test job had been red since 28 November 2026: `RuntimeError: httpx was already imported; call alias_httpx() before any import httpx`. The auto-loaded `respx` pytest plugin imported `httpx` before Home Assistant installed its `httpx2` alias – before `conftest.py` was even loaded. This is not an integration-code error and not a `httpx2` version problem.
+- Fix: `addopts = "-p no:respx"` in `pyproject.toml`. Only the auto-loaded plugin is disabled; `pytest-homeassistant`'s HTTP mocks still use `respx` directly.
+- No change to entities, MQTT behaviour or setup. Existing installations need no re-setup.
+
+### Test bench / verification
+
+Green locally: Ruff, Ruff format, MyPy and 61 tests. The fully green CI run for the release commit is entered here before tagging.
+
+### Installation and upgrade
+
+1. Add `https://github.com/Ebenhoeh80/ha-tsun-inverter` to HACS under **Integrations → Custom repositories** (if not already done).
+2. Update "TSUN Inverter" to version 0.3.1 and restart Home Assistant.
+3. Existing installations need no re-setup.
+
+### Deutsche Fassung
+
+CI-only-Patch: Das automatisch geladene `respx`-Pytest-Plugin importierte `httpx`, bevor Home Assistant den `httpx2`-Alias installierte. `addopts = "-p no:respx"` deaktiviert nur dieses Plugin; die Integration ist unverändert. Ruff, Format, MyPy und 61 Tests lokal grün; vollständig grünes CI vor dem Tag.
+
+## 0.3.0 - 2026-11-22
+
+- **Version:** 0.3.0
+- **Date:** 2026-11-22
+- **Repository:** https://github.com/Ebenhoeh80/ha-tsun-inverter
+- **Manifest version:** 0.3.0
+
+### Main changes
+
+- Removed the `latest_version` option default; the GitHub query supplies the current release status. A legacy value from an old config entry remains as a fallback; `DEFAULT_VERSION` is only the initial value until the first query.
+- Coordinator with `PARALLEL_UPDATES` and runtime data via `entry.runtime_data` instead of `hass.data`.
+- Added a device-remove hook so that removed devices also disappear from the registry.
+- Numeric sensors now return real numbers instead of formatted strings; power values use the device class `power`, the update entity uses `firmware`.
+- Icons and entity names come from the translation files.
+- Diagnostics include `last_seen` per node and continue to reliably redact sensitive values.
+- Availability is calculated per node; a node cap and payload depth limit curb registry and memory growth.
+- Tests import real Home Assistant classes with `pytest-homeassistant`; global fake modules in `sys.modules` were removed.
+- CI: root `pyproject.toml` for Ruff, additional `ruff format --check`, exactly pinned Python packages, pinned HACS/Hassfest refs, `permissions: contents: read` and timeouts.
+- Documentation correction: contradictory old statements from 0.2.x were struck through with date and reason, not deleted.
+
+### Test bench / verification
+
+Green locally: 61 tests, Ruff lint, Ruff format, MyPy and Coverage (76 % of the integration files). CI run `45051181152` for commit `2e721df` was green after the push (jobs `test`, `hacs`, `hassfest`); only non-blocking notes about manifest categories and Node-20 actions. (confirmed 22.11.2026)
+
+### Installation and upgrade
+
+1. Add `https://github.com/Ebenhoeh80/ha-tsun-inverter` in HACS under **Integrations → Custom repositories** (if not already done).
+2. Update "TSUN Inverter" to version 0.3.0 and restart Home Assistant.
+3. For an existing installation, no new setup dialog is required.
+
+## 0.2.4 - 2026-11-22
+
+### Release information
+
+- **Version:** 0.2.4
+- **Date:** 2026-11-22
+- **Repository:** https://github.com/Ebenhoeh80/ha-tsun-inverter
+- **Prerequisite:** Home Assistant 2024.11.0 or newer, configured MQTT integration
+
+### Main changes
+
+This version improves ~~two points~~ (corrected 22.11.2026: there are three points) in line with Home Assistant best practices:
+
+- **AT command rate and access mode:** `at_rate_limit` now uses `RestoreNumber`, `acl_mode` combines `SelectEntity` and `RestoreEntity`. A set value is retained after a HA restart; implausible stored values are discarded. ~~The first version of these notes named `RestoreSelect`.~~ (corrected 22.11.2026: `RestoreSelect` does not exist in Home Assistant; the authoritative mechanisms are `RestoreNumber` and `SelectEntity` + `RestoreEntity`.)
+- **Latest version:** The update entity queries the current GitHub release (at startup and every 6 hours) and shows the version, release page and description. ~~A manually set value in the options is retained as an offline fallback.~~ (corrected 22.11.2026: with 0.3.0 the option value `latest_version` was removed; only a legacy value from an old config entry remains as a fallback.)
+- **Control commands:** MQTT commands are sent with `retain=false` so that an old command does not take effect again after a proxy restart.
+
+The changes from 0.2.2 and 0.2.3 remain valid unchanged.
+
+### Installation and upgrade
+
+1. Add `https://github.com/Ebenhoeh80/ha-tsun-inverter` in HACS under **Integrations → Custom repositories** (if not already done).
+2. Update "TSUN Inverter" to version 0.2.4 and restart Home Assistant.
+3. For an existing installation, no new setup dialog is required.
+
+**Upgrade note:** Anyone who used 0.2.1 with the old default node `inverter` will then see the old update entity and its associated device as "unavailable" in the HA entity registry. The placeholder is now ignored and the update entity has a node-independent unique ID. The orphaned entries can be removed manually under **Settings → Devices & services → Entities/Devices**; automatic cleanup is not included in this version.
+
+For a new installation: **Settings → Devices & services → Add integration** → select "TSUN Inverter" and confirm the setup. Host, port and credentials are not needed.
+
+### Test bench
+
+~~43/43 pytest tests, ruff, mypy (20 files) and compileall green locally. GitHub CI `test`, `hacs` and `hassfest` green for the release commit.~~ (corrected 22.11.2026: the figures and the green CI status could not be verified for 0.2.4; there is no confirmed CI run for this state.)
+
+### Notes
+
+- During development the repository was named `ha-tsun-gen3-proxy` and was renamed to `ha-tsun-inverter` before publication; please update HACS entries that use the old URL.
+- If the proxy itself publishes MQTT discovery, duplicate entities can occur. Disable discovery in the proxy or ignore the automatically generated MQTT entities.
+- `at_rate_limit` and `acl_mode` send MQTT commands for which the upstream proxy currently defines no matching topics. The commands are therefore ineffective, but are no longer retained.
+- During the HA live check on 22.11.2026 the integration was loaded, but no `tsun/#` data arrived. Without a data stream, no sensors or devices are created – this is expected. The update entity in the installation came from HACS (marketplace platform), not from this integration.
+
+### Older versions
+
+- **0.2.3** (2026-11-22): Corrected the name in the setup dialog to "TSUN Inverter".
+- **0.2.2** (2026-11-22): Made license, UX and MQTT availability fixes available as a HACS release.
+- **0.2.1** (2026-11-22): Corrected the PV values from `tsun/<node>/input`, the version display and the manifest.
+- **0.2.0** (2026-11-22): First stable HACS version with real entities and CI. The prerelease `v0.2.0-rc1` was temporarily red (MyPy `ConfigFlowResult`, missing HACS topics) and has been replaced.
+- **0.1.0** (2026-11-21): Published in the fork `Ebenhoeh80/tsun-gen3-proxy`, but functionally only a scaffold with placeholder tests and an unwired MQTT handler. The release text at the time described features (aiomqtt, MQTT discovery, repair flow) that never existed in that form. The original text is preserved unchanged in `raw/projekte/tsun/RELEASE_NOTES.md` and in the fork's Git history.
