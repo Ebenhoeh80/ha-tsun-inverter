@@ -13,3 +13,6 @@ indent-style = "space"
 # pytest-homeassistant nutzt asynchrone Autouse-Fixtures (u. a.
 # `configure_event_loop`). Ohne Auto-Mode lehnt pytest-asyncio diese ab.
 asyncio_mode = "auto"
+# HA installiert den httpx2-Alias selbst; das respx-Pytest-Plugin importiert
+# httpx sonst vor diesem Alias und bricht den Testlauf ab.
+addopts = "-p no:respx"

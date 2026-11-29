@@ -1,5 +1,34 @@
 # TSUN Inverter – Release-Hinweise
 
+English version: [RELEASE_NOTES.en.md](RELEASE_NOTES.en.md).
+
+## 0.3.1 - 2026-11-29
+
+- **Version:** 0.3.1
+- **Datum:** 2026-11-29
+- **Repository:** https://github.com/Ebenhoeh80/ha-tsun-inverter
+- **Manifest-Version:** 0.3.1
+
+### Hauptänderungen
+
+- Der CI-Testjob war seit dem 28.11.2026 rot: `RuntimeError: httpx was already imported; call alias_httpx() before any import httpx`. Das automatisch geladene `respx`-Pytest-Plugin importierte `httpx` vor dem `httpx2`-Alias von Home Assistant – noch bevor `conftest.py` geladen wurde. Kein Fehler im Integrationscode und kein Problem der `httpx2`-Version.
+- Fix: `addopts = "-p no:respx"` in `pyproject.toml`. Damit wird nur das automatisch geladene Plugin deaktiviert; die HTTP-Mocks von `pytest-homeassistant` verwenden `respx` weiterhin direkt.
+- Keine Änderung an Entitäten, MQTT-Verhalten oder Einrichtung. Bestehende Installationen brauchen keinen erneuten Einrichtungsdialog.
+
+### Prüfstand / Verifikation
+
+Grün: CI-Lauf `46257850276` für den PR-Stand und anschließend der Main-Lauf nach dem Merge – `test` mit 61 bestandenen Tests und 76 % Coverage, dazu `hacs`, `hassfest` und CodeQL (`Analyze (python)`, `Analyze (actions)`). Lokal unter Windows sind Ruff, Ruff-Format und MyPy grün; der pytest-Lauf scheitert dort an fehlendem `fcntl` im HA-Runner und ist daher nur über CI (Ubuntu) belegt.
+
+### Installation und Upgrade
+
+1. `https://github.com/Ebenhoeh80/ha-tsun-inverter` in HACS unter **Integrationen → Benutzerdefinierte Repositories** hinzufügen (falls noch nicht geschehen).
+2. „TSUN Inverter" auf Version 0.3.1 aktualisieren und Home Assistant neu starten.
+3. Bei bestehender Installation ist kein erneuter Einrichtungsdialog nötig.
+
+### English summary
+
+CI-only patch: the auto-loaded `respx` pytest plugin imported `httpx` before Home Assistant installed its `httpx2` alias. `addopts = "-p no:respx"` disables only that plugin; the integration is unchanged. CI run `46257850276` green with 61 tests and 76 % coverage; Ruff, format and MyPy green locally.
+
 ## 0.3.0 - 2026-11-22
 
 - **Version:** 0.3.0
