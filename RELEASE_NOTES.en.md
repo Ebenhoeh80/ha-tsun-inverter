@@ -17,7 +17,7 @@ Deutsche Fassung: [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 ### Test bench / verification
 
-Green locally: Ruff, Ruff format, MyPy and 61 tests. The fully green CI run for the release commit is entered here before tagging.
+Green: CI run `46257850276` for the PR state and the subsequent main run after merge – `test` with 61 passing tests and 76 % coverage, plus `hacs`, `hassfest` and CodeQL (`Analyze (python)`, `Analyze (actions)`). Locally on Windows, Ruff, Ruff format and MyPy are green; pytest cannot run there because the HA runner needs `fcntl`, so the test result is evidenced by CI (Ubuntu) only.
 
 ### Installation and upgrade
 
@@ -27,7 +27,7 @@ Green locally: Ruff, Ruff format, MyPy and 61 tests. The fully green CI run for 
 
 ### Deutsche Fassung
 
-CI-only-Patch: Das automatisch geladene `respx`-Pytest-Plugin importierte `httpx`, bevor Home Assistant den `httpx2`-Alias installierte. `addopts = "-p no:respx"` deaktiviert nur dieses Plugin; die Integration ist unverändert. Ruff, Format, MyPy und 61 Tests lokal grün; vollständig grünes CI vor dem Tag.
+CI-only-Patch: Das automatisch geladene `respx`-Pytest-Plugin importierte `httpx`, bevor Home Assistant den `httpx2`-Alias installierte. `addopts = "-p no:respx"` deaktiviert nur dieses Plugin; die Integration ist unverändert. CI-Lauf `46257850276` grün mit 61 Tests und 76 % Coverage; Ruff, Format und MyPy lokal grün.
 
 ## 0.3.0 - 2026-11-22
 
