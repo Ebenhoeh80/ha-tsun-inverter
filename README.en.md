@@ -1,6 +1,6 @@
 # TSUN Inverter – Home Assistant Integration
 
-[Deutsch](README.md) · [English](README.en.md)
+[Deutsch](README.de.md) · [English](README.md)
 
 [![HACS Custom Repository](https://img.shields.io/badge/HACS-custom-orange.svg)](https://hacs.xyz/docs/repositories)
 [![Sponsor on GitHub](https://img.shields.io/badge/%E2%9D%A4%20Sponsor%20on%20GitHub-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Ebenhoeh80)
