@@ -1,0 +1,103 @@
+# TSUN Inverter – Intégration Home Assistant
+
+[![Sponsoriser sur GitHub](https://img.shields.io/badge/%E2%9D%A4%20Sponsoriser%20sur%20GitHub-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Ebenhoeh80)
+[![Faire un don via PayPal](https://img.shields.io/badge/%E2%9D%A4%20Faire%20un%20don%20via%20PayPal-00457C.svg?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/pool/9p84qTHCFr?sr=wccr)
+[![Buy Me a Coffee](https://img.shields.io/badge/%E2%98%95%20Buy%20me%20a%20coffee-FFDD00.svg?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/daneben)
+
+[English](README.md) · [Deutsch](README.de.md) · Français · [Español](README.es.md)
+
+
+[![Dépôt personnalisé HACS](https://img.shields.io/badge/HACS-custom-orange.svg)](https://hacs.xyz/docs/repositories)
+
+Intégration Home Assistant pour les onduleurs et batteries TSUN Gen3/Gen3+. Elle lit les mesures du
+[proxy TSUN Gen3](https://github.com/s-allius/tsun-gen3-proxy) via MQTT et les expose sous forme d'entités
+natives Home Assistant.
+
+## Prérequis
+
+- Home Assistant 2024.11.0 ou version ultérieure (requis pour `ConfigFlowResult` et l'entrée de configuration du coordinateur)
+- L'intégration MQTT de Home Assistant doit être configurée
+- Un proxy TSUN Gen3 en cours d'exécution publiant ses données sur le même broker (topic par défaut `tsun/<node_id>/<group>`)
+
+## Installation via HACS
+
+1. HACS → **Intégrations** → menu (⋮) → **Dépôts personnalisés**.
+2. Ajoutez `https://github.com/Ebenhoeh80/ha-tsun-inverter` avec le type **Integration**.
+3. Recherchez « TSUN Inverter », installez-le et redémarrez Home Assistant.
+4. **Paramètres → Appareils et services → Ajouter une intégration** → sélectionnez « TSUN Inverter ».
+5. Confirmez la configuration. L'hôte, le port, les identifiants et le node ID ne sont pas nécessaires : la connexion passe par l'intégration MQTT de Home Assistant déjà configurée, et les onduleurs sont détectés automatiquement.
+
+## Installation manuelle
+
+Copiez `custom_components/tsun/` dans le répertoire `config/custom_components/` de votre installation Home Assistant, puis redémarrez HA.
+
+## Entités fournies
+
+| Plateforme | Entité |
+|---|---|
+| Sensor | Puissance nominale, production journalière, production totale |
+| Sensor (diagnostic) | Erreurs logicielles, commandes AT bloquées, compteurs MQTT |
+| Binary sensor | Statut en ligne |
+| Number | Débit des commandes AT |
+| Select | Mode d'accès AT |
+| Update | Version connue de l'intégration |
+
+Les nouveaux nœuds sont détectés automatiquement dès que le proxy publie des données. Au maximum 16 nœuds sont pris en compte ; le nœud configuré est prioritaire.
+
+> **Remarque sur Number/Select :** Les deux commandes envoient les topics `set_at_rate_limit` et `set_acl_mode` au proxy. Pour la version amont actuellement utilisée, aucun effet fiable de ces commandes n'est documenté. Tant que le proxy ne les confirme pas, les entités ne servent que de valeurs mémorisées localement et ne peuvent pas modifier la configuration réelle de l'onduleur. Une erreur de publication est journalisée, et la valeur n'est pas acceptée de manière optimiste.
+
+## Remarque sur les entités en double
+
+Le proxy peut publier lui-même des messages de découverte MQTT. Si les deux mécanismes sont actifs, des entités en double sont créées. Soit désactivez la découverte dans le proxy (réglez `ha.discovery_prefix` sur une valeur inutilisée), soit ignorez les entités MQTT créées automatiquement dans Home Assistant.
+
+## Développement
+
+Les contrôles locaux et la CI GitHub utilisent les mêmes outils épinglés (Ruff 0.17.6, MyPy 2.4.1, pytest 9.0.3, Home Assistant 2026.11.2). Home Assistant 2026.11 exige Python ≥ 3.14.2. Le `pyproject.toml` racine contient les règles Ruff, les options de formatage et `asyncio_mode = "auto"` pour `pytest-homeassistant`.
+
+```bash
+python -m pip install \
+  coverage==7.17.4 \
+  pytest==9.0.3 \
+  pytest-asyncio==1.4.0 \
+  ruff==0.17.6 \
+  mypy==2.4.1 \
+  homeassistant==2026.11.2 \
+  pytest-homeassistant==2026.11.2 \
+  probatio==0.13.0 \
+  voluptuous==0.16.0
+```
+
+```bash
+ruff check custom_components/tsun
+ruff format --check custom_components/tsun
+mypy custom_components/tsun --ignore-missing-imports --explicit-package-bases
+coverage run --source=custom_components/tsun --omit=*/tests/* \
+  -m pytest custom_components/tsun/tests -q --tb=short
+coverage report -m
+```
+
+Les tests importent de vraies classes Home Assistant et s'exécutent avec `pytest-homeassistant` (2026.11.2). Il n'existe volontairement aucun module factice global dans `sys.modules` ; les objets HA sont remplacés par `unittest.mock` si nécessaire. `--source` est indiqué sous forme de chemin de fichier : en tant que nom de paquet, coverage importerait `custom_components.tsun` avant le début de la mesure et signalerait à tort 0 %.
+
+## ❤️ Soutenir ce projet
+
+<div align="center">
+
+**Je développe et maintiens ce projet pendant mon temps libre et je couvre moi-même les frais courants – mon temps, l'électricité, les outils et l'équipement informatique.**
+
+Le sponsoring est facultatif et n'ouvre droit ni à un support, ni à des fonctionnalités, ni à des délais de réponse. Chaque contribution, même modeste, aide. Merci ! 🙏
+
+<a href="https://github.com/sponsors/Ebenhoeh80">
+  <img src="https://img.shields.io/badge/%E2%9D%A4%20Sponsoriser%20sur%20GitHub-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsoriser sur GitHub" height="42">
+</a>
+<a href="https://www.paypal.com/pool/9p84qTHCFr?sr=wccr">
+  <img src="https://img.shields.io/badge/%E2%9D%A4%20Faire%20un%20don%20via%20PayPal-PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white" alt="Faire un don via PayPal" height="42">
+</a>
+<a href="https://buymeacoffee.com/daneben">
+  <img src="https://img.shields.io/badge/%E2%98%95%20Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee" height="42">
+</a>
+
+</div>
+
+## Licence
+
+MIT. Le proxy TSUN Gen3 lui-même reste sous sa licence d'origine.

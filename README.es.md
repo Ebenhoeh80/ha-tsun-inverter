@@ -1,0 +1,103 @@
+# TSUN Inverter – Integración de Home Assistant
+
+[![Patrocinar en GitHub](https://img.shields.io/badge/%E2%9D%A4%20Patrocinar%20en%20GitHub-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Ebenhoeh80)
+[![Donar con PayPal](https://img.shields.io/badge/%E2%9D%A4%20Donar%20con%20PayPal-00457C.svg?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/pool/9p84qTHCFr?sr=wccr)
+[![Buy Me a Coffee](https://img.shields.io/badge/%E2%98%95%20Buy%20me%20a%20coffee-FFDD00.svg?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/daneben)
+
+[English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · Español
+
+
+[![Repositorio personalizado de HACS](https://img.shields.io/badge/HACS-custom-orange.svg)](https://hacs.xyz/docs/repositories)
+
+Integración de Home Assistant para inversores y baterías TSUN Gen3/Gen3+. Lee las mediciones del
+[proxy TSUN Gen3](https://github.com/s-allius/tsun-gen3-proxy) a través de MQTT y las expone como entidades
+nativas de Home Assistant.
+
+## Requisitos previos
+
+- Home Assistant 2024.11.0 o posterior (necesario por `ConfigFlowResult` y la entrada de configuración del coordinador)
+- La integración MQTT de Home Assistant debe estar configurada
+- Un proxy TSUN Gen3 en ejecución que publique sus datos en el mismo broker (topic predeterminado `tsun/<node_id>/<group>`)
+
+## Instalación mediante HACS
+
+1. HACS → **Integraciones** → menú (⋮) → **Repositorios personalizados**.
+2. Añade `https://github.com/Ebenhoeh80/ha-tsun-inverter` con el tipo **Integration**.
+3. Busca «TSUN Inverter», instálalo y reinicia Home Assistant.
+4. **Ajustes → Dispositivos y servicios → Añadir integración** → selecciona «TSUN Inverter».
+5. Confirma la configuración. No hacen falta host, puerto, credenciales ni ID de nodo: la conexión usa la integración MQTT de Home Assistant ya configurada, y los inversores se detectan automáticamente.
+
+## Instalación manual
+
+Copia `custom_components/tsun/` en el directorio `config/custom_components/` de tu instalación de Home Assistant y reinicia HA.
+
+## Entidades proporcionadas
+
+| Plataforma | Entidad |
+|---|---|
+| Sensor | Potencia nominal, generación diaria, generación total |
+| Sensor (diagnóstico) | Errores de software, comandos AT bloqueados, contadores MQTT |
+| Binary sensor | Estado en línea |
+| Number | Frecuencia de comandos AT |
+| Select | Modo de acceso AT |
+| Update | Versión conocida de la integración |
+
+Los nodos nuevos se detectan automáticamente en cuanto el proxy publica datos. Se adoptan como máximo 16 nodos; el nodo configurado tiene prioridad.
+
+> **Nota sobre Number/Select:** Los dos controles envían los topics `set_at_rate_limit` y `set_acl_mode` al proxy. Para la versión upstream utilizada actualmente, no hay documentado un efecto fiable de estos comandos. Mientras el proxy no los confirme, las entidades solo sirven como valores recordados localmente y no pueden cambiar la configuración real del inversor. Un error de publicación se registra en el log y el valor no se acepta de forma optimista.
+
+## Nota sobre entidades duplicadas
+
+El proxy puede publicar por sí mismo mensajes de descubrimiento MQTT. Si ambos mecanismos están activos, se crean entidades duplicadas. Desactiva el descubrimiento en el proxy (establece `ha.discovery_prefix` a un valor no utilizado) o ignora las entidades MQTT creadas automáticamente en Home Assistant.
+
+## Desarrollo
+
+Las comprobaciones locales y la CI de GitHub usan las mismas herramientas fijadas (Ruff 0.17.6, MyPy 2.4.1, pytest 9.0.3, Home Assistant 2026.11.2). Home Assistant 2026.11 requiere Python ≥ 3.14.2. El `pyproject.toml` raíz contiene las reglas de Ruff, las opciones de formato y `asyncio_mode = "auto"` para `pytest-homeassistant`.
+
+```bash
+python -m pip install \
+  coverage==7.17.4 \
+  pytest==9.0.3 \
+  pytest-asyncio==1.4.0 \
+  ruff==0.17.6 \
+  mypy==2.4.1 \
+  homeassistant==2026.11.2 \
+  pytest-homeassistant==2026.11.2 \
+  probatio==0.13.0 \
+  voluptuous==0.16.0
+```
+
+```bash
+ruff check custom_components/tsun
+ruff format --check custom_components/tsun
+mypy custom_components/tsun --ignore-missing-imports --explicit-package-bases
+coverage run --source=custom_components/tsun --omit=*/tests/* \
+  -m pytest custom_components/tsun/tests -q --tb=short
+coverage report -m
+```
+
+Los tests importan clases reales de Home Assistant y se ejecutan con `pytest-homeassistant` (2026.11.2). Deliberadamente no hay módulos falsos globales en `sys.modules`; los objetos de HA se sustituyen con `unittest.mock` cuando es necesario. `--source` se indica como ruta de archivo: como nombre de paquete, coverage importaría `custom_components.tsun` antes de empezar la medición e informaría incorrectamente un 0 %.
+
+## ❤️ Apoyar este proyecto
+
+<div align="center">
+
+**Desarrollo y mantengo este proyecto en mi tiempo libre y asumo yo mismo los gastos corrientes: mi tiempo, la electricidad, las herramientas y el equipo informático.**
+
+El patrocinio es voluntario y no da derecho a soporte, funciones ni tiempos de respuesta. Cada aportación, por pequeña que sea, ayuda. ¡Gracias! 🙏
+
+<a href="https://github.com/sponsors/Ebenhoeh80">
+  <img src="https://img.shields.io/badge/%E2%9D%A4%20Patrocinar%20en%20GitHub-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Patrocinar en GitHub" height="42">
+</a>
+<a href="https://www.paypal.com/pool/9p84qTHCFr?sr=wccr">
+  <img src="https://img.shields.io/badge/%E2%9D%A4%20Donar%20con%20PayPal-PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white" alt="Donar con PayPal" height="42">
+</a>
+<a href="https://buymeacoffee.com/daneben">
+  <img src="https://img.shields.io/badge/%E2%98%95%20Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee" height="42">
+</a>
+
+</div>
+
+## Licencia
+
+MIT. El proxy TSUN Gen3 en sí sigue bajo su licencia original.
