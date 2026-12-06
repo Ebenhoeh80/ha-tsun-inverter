@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 
 ## [Unreleased]
 
+### Changed
+
+- The README is now available in English (primary), German, French and Spanish. The duplicate `README.en.md` was removed; the language switcher at the top links all four versions. The support badge links now point to the correct targets.
+
+### Deutsch
+
+- Die README ist jetzt auf Englisch (Hauptfassung), Deutsch, Französisch und Spanisch verfügbar. Das doppelte `README.en.md` wurde entfernt; die Sprachleiste oben verlinkt alle vier Fassungen. Die Links der Support-Badges zeigen jetzt auf die richtigen Ziele.
+
 ## 0.3.1 - 2026-11-29
 
 ### Fixed
