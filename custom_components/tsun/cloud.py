@@ -196,3 +196,26 @@ class TsunCloudApi:
         if not isinstance(data, list):
             return []
         return [item for item in data if isinstance(item, dict)]
+
+    async def device_data(self, station_id: int, device_id: int) -> dict[str, Any]:
+        """Read real-time values of one cloud device screen."""
+        result = await self._request(
+            "POST",
+            "/device-s/device-monitor/current-data",
+            json={
+                "language": "en",
+                "siteId": str(station_id),
+                "deviceId": str(device_id),
+                "needRealTimeDataFlag": True,
+                "tag": "version",
+            },
+        )
+        return result if isinstance(result, dict) else {}
+
+    async def logger_info(self, device_id: int) -> list[dict[str, Any]]:
+        """Read data logger communication details for optional signal entities."""
+        result = await self._request(
+            "GET",
+            f"/device-s/device-monitor/get-communication/{device_id}",
+        )
+        return result if isinstance(result, list) else []

@@ -16,7 +16,9 @@ The following contract was verified read-only on 2026-12-15:
 - one plant can be discovered;
 - a Y-series inverter and a data logger can be discovered;
 - current flow includes PV power and generation fields;
-- battery fields can be present.
+- battery fields can be present;
+- device-screen detail is available for live MPPT fields on the verified Y-series inverter;
+- Turbo status is `NOT_SUPPORT` on the live account, so no Turbo start or write path is used.
 
 No real account values, tokens or device identifiers are stored in this repository.
 
@@ -28,6 +30,8 @@ No real account values, tokens or device identifiers are stored in this reposito
 | Station list | `POST` | `/station-s/station/query/list?order.direction=ASC&order.property=name&page=1&size=9999` |
 | Current station flow | `GET` | `/station-s/station/statistic/current/flow/{stationId}?year=...&month=...&day=...` |
 | Common device inventory | `GET` | `/station-s/{stationId}/device/common?page=1&size=200` |
+| Real-time device screen | `POST` | `/device-s/device-monitor/current-data` |
+| Turbo status (read-only probe) | `GET` | `/station-s/station/{stationId}/refresh/status` |
 
 Base URL: `https://pro.talent-monitoring.com`
 
@@ -76,6 +80,17 @@ The integration reads `stationCurrentDto` from the current-flow endpoint.
 | `usePower` | `use_power` | W |
 | `wirePower` | `grid_power` | W |
 | `networkStatus` | `online` | boolean |
+| `DV1` | `pv1_voltage` | V |
+| `DC1` | `pv1_current` | A |
+| `DP1` | `pv1_power` | W |
+| `D_P_G_Pv1` | `pv1_today` | kWh |
+| `C_P_G_Pv1` | `pv1_total` | kWh |
+| `DV2` | `pv2_voltage` | V |
+| `DC2` | `pv2_current` | A |
+| `DP2` | `pv2_power` | W |
+| `D_P_G_Pv2` | `pv2_today` | kWh |
+| `C_P_G_Pv2` | `pv2_total` | kWh |
+| `TEMP_3` | `temperature` | °C |
 
 Additional cloud fields may be returned, but only mapped fields and explicitly defined entities are exposed.
 
@@ -87,8 +102,8 @@ a separate PV source.
 
 ## Polling and availability
 
-- default interval: 5 minutes;
-- allowed interval: 5–60 minutes;
+- default interval: 60 seconds;
+- allowed interval: 10–180 seconds;
 - station/current-flow/device calls are read-only;
 - a successful poll updates `last_seen`;
 - stale nodes follow the existing coordinator timeout;

@@ -34,7 +34,7 @@ Le mot de passe n'est pas enregistré en clair : il est transformé en empreinte
 4. **Paramètres → Appareils et services → Ajouter une intégration** → sélectionnez « TSUN Inverter ».
 5. Choisissez la source de données :
    - **Proxy MQTT** : confirmez la configuration ; l'intégration MQTT existante détecte les onduleurs automatiquement.
-   - **TSUN Smart Cloud** : saisissez les identifiants de l'application, sélectionnez la centrale si nécessaire et choisissez l'intervalle de 5 à 60 minutes.
+   - **TSUN Smart Cloud** : saisissez les identifiants de l'application, sélectionnez la centrale si nécessaire et choisissez l'intervalle de 10 à 180 secondes.
 
 ## Installation manuelle
 
@@ -45,7 +45,7 @@ Copiez `custom_components/tsun/` dans le répertoire `config/custom_components/`
 | Plateforme | Entité |
 |---|---|
 | Sensor | Puissance nominale, production journalière, production totale |
-| Sensor (cloud) | Puissance PV, production PV jour/mois/an/total, batterie SOC/puissance, énergie restante, consommation maison, puissance réseau |
+| Sensor (cloud) | Puissance PV, production PV jour/mois/an/total, MPPT 1/2 puissance/tension/courant/production, température, batterie SOC/puissance, énergie restante, consommation maison, puissance réseau |
 | Sensor (diagnostic) | Erreurs logicielles, commandes AT bloquées, compteurs MQTT |
 | Binary sensor | Statut en ligne |
 | Number | Débit des commandes AT |

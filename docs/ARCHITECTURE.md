@@ -30,7 +30,8 @@ custom_components/tsun/
 2. The password is hashed with SHA-256.
 3. `TsunCloudApi.login()` obtains access and optional refresh tokens.
 4. The station list identifies the selected plant.
-5. The coordinator polls current flow and device inventory every 5–60 minutes.
+5. The coordinator polls current flow and device inventory every 10–180 seconds.
+6. Verified Y-series device-screen fields are added only when returned by `device-monitor/current-data`. The logger signal is loaded separately and cached.
 6. Y-series serial numbers or `deviceType == 15` identify the inverter.
 7. `TsunCoordinator` publishes a normalized node data map.
 

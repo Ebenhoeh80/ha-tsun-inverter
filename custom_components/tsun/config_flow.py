@@ -197,6 +197,104 @@ class TsunConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[
             errors=errors,
         )
 
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Update cloud station and polling interval on an existing entry."""
+        entry_id = self.context.get("entry_id")
+        entry = self.hass.config_entries.async_get_entry(entry_id) if entry_id else None
+        if entry is None:
+            return self.async_abort(reason="unknown_entry")
+        if entry.data.get(CONF_DATA_SOURCE) != DATA_SOURCE_CLOUD:
+            return self.async_abort(reason="cloud_reconfigure_not_supported")
+
+        errors: dict[str, str] = {}
+        username = str(entry.data.get(CONF_USERNAME) or "")
+        password_hash = str(entry.data.get(CONF_PASSWORD_HASH) or "")
+        api = TsunCloudApi(
+            async_get_clientsession(self.hass),
+            username,
+            password_hash,
+        )
+
+        if user_input is not None:
+            station_id = int(user_input[CONF_STATION_ID])
+            scan_interval = int(user_input[CONF_SCAN_INTERVAL])
+            try:
+                stations = await api.stations()
+            except TsunAuthError:
+                errors["base"] = "invalid_auth"
+                stations = []
+            except TsunCloudError:
+                errors["base"] = "cannot_connect"
+                stations = []
+            else:
+                station = next(
+                    (item for item in stations if int(item["id"]) == station_id),
+                    None,
+                )
+                if station is None:
+                    errors["base"] = "no_stations"
+                else:
+                    self.hass.config_entries.async_update_entry(
+                        entry,
+                        data={
+                            **entry.data,
+                            CONF_STATION_ID: station_id,
+                            CONF_STATION_NAME: str(station.get("name") or ""),
+                        },
+                        options={
+                            **entry.options,
+                            CONF_SCAN_INTERVAL: scan_interval,
+                        },
+                    )
+                    await self.hass.config_entries.async_reload(entry.entry_id)
+                    return self.async_abort(reason="reconfigure_successful")
+        else:
+            try:
+                await api.login()
+                stations = await api.stations()
+            except TsunAuthError:
+                errors["base"] = "invalid_auth"
+                stations = []
+            except TsunCloudError:
+                errors["base"] = "cannot_connect"
+                stations = []
+
+        if not stations:
+            if "base" not in errors:
+                errors["base"] = "no_stations"
+
+        options = {
+            int(item["id"]): str(
+                item.get("name") or item.get("stationName") or item["id"]
+            )
+            for item in stations
+        }
+        current_station = entry.data.get(CONF_STATION_ID)
+        current_interval = entry.options.get(
+            CONF_SCAN_INTERVAL,
+            entry.data.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
+        )
+        fields: dict[Any, Any] = {
+            vol.Optional(
+                CONF_SCAN_INTERVAL,
+                default=int(current_interval),
+            ): vol.All(
+                vol.Coerce(int),
+                vol.Range(min=MIN_SCAN_INTERVAL, max=MAX_SCAN_INTERVAL),
+            ),
+        }
+        if options:
+            fields[vol.Required(CONF_STATION_ID, default=current_station)] = vol.In(
+                options
+            )
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=vol.Schema(fields),
+            errors=errors,
+        )
+
     async def async_step_cloud_station(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:

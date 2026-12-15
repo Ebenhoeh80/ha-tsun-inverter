@@ -1,6 +1,7 @@
 """Tests für die Entitätszuordnung der TSUN-Integration (ohne HA-Laufzeit)."""
 
 from custom_components.tsun.parser import (
+    CLOUD_SENSOR_SUFFIXES,
     ENTITY_SPECS,
     device_info,
     format_state,
@@ -98,3 +99,22 @@ def test_uebersetzungen_und_icons_sind_vollständig() -> None:
         )
         for spec in ENTITY_SPECS:
             assert spec.suffix in data["entity"][spec.platform], spec.suffix
+
+
+def test_cloud_mppt_specs_are_defined() -> None:
+    """Both live MPPT channels have voltage, current and generation entities."""
+    for suffix in (
+        "pv1_power",
+        "pv1_voltage",
+        "pv1_current",
+        "pv1_today",
+        "pv1_total",
+        "pv2_power",
+        "pv2_voltage",
+        "pv2_current",
+        "pv2_today",
+        "pv2_total",
+        "temperature",
+    ):
+        assert suffix in CLOUD_SENSOR_SUFFIXES
+        assert spec_for_key(suffix) is not None

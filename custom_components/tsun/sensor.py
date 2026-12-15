@@ -38,13 +38,29 @@ async def async_setup_entry(
             else spec.suffix not in CLOUD_SENSOR_SUFFIXES
         )
     ]
-    known: set[str] = set()
+    known_nodes: set[str] = set()
+    known_cloud_entities: set[tuple[str, str]] = set()
 
     def _add_new() -> None:
-        new_nodes = coordinator.new_nodes(known)
+        if source == DATA_SOURCE_CLOUD:
+            entities: list[TsunSensor] = []
+            for node, values in sorted((coordinator.data or {}).items()):
+                for spec in specs:
+                    key = (node, spec.suffix)
+                    if spec.suffix not in values or values[spec.suffix] is None:
+                        continue
+                    if key in known_cloud_entities:
+                        continue
+                    known_cloud_entities.add(key)
+                    entities.append(TsunSensor(coordinator, entry.entry_id, node, spec))
+            if entities:
+                async_add_entities(entities)
+            return
+
+        new_nodes = coordinator.new_nodes(known_nodes)
         if not new_nodes:
             return
-        known.update(new_nodes)
+        known_nodes.update(new_nodes)
         async_add_entities(
             [
                 TsunSensor(coordinator, entry.entry_id, node, spec)

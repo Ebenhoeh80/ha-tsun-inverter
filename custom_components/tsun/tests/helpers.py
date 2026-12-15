@@ -41,6 +41,10 @@ def make_coordinator(
     coordinator.entry_id = "entry1"
     coordinator.configured_node = configured
     coordinator._unsubscribe = None
+    coordinator._devices_cache = []
+    coordinator._devices_cache_at = 0.0
+    coordinator._logger_cache = None
+    coordinator._logger_cache_at = 0.0
     coordinator.source = "mqtt"
     coordinator._last_seen = {}
     coordinator._last_seen_wall = {}

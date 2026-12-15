@@ -17,7 +17,24 @@
       "battery_power": { "default": "mdi:battery-charging" },
       "remaining_energy": { "default": "mdi:battery-clock" },
       "use_power": { "default": "mdi:home-lightning-bolt" },
-      "grid_power": { "default": "mdi:transmission-tower" }
+      "grid_power": { "default": "mdi:transmission-tower" },
+      "pv1_power": { "default": "mdi:solar-power" },
+      "pv1_voltage": { "default": "mdi:flash" },
+      "pv1_current": { "default": "mdi:current-dc" },
+      "pv1_today": { "default": "mdi:solar-panel" },
+      "pv1_total": { "default": "mdi:counter" },
+      "pv2_power": { "default": "mdi:solar-power" },
+      "pv2_voltage": { "default": "mdi:flash" },
+      "pv2_current": { "default": "mdi:current-dc" },
+      "pv2_today": { "default": "mdi:solar-panel" },
+      "pv2_total": { "default": "mdi:counter" },
+      "temperature": { "default": "mdi:thermometer" },
+      "output_voltage": { "default": "mdi:sine-wave" },
+      "output_current": { "default": "mdi:current-ac" },
+      "firmware": { "default": "mdi:chip" },
+      "work_mode": { "default": "mdi:cog" },
+      "output_state": { "default": "mdi:power-plug" },
+      "logger_signal": { "default": "mdi:wifi" }
     },
     "binary_sensor": {
       "online": { "default": "mdi:check-network" }

@@ -9,11 +9,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 
 ## [Unreleased]
 
+## 0.5.0 - 2026-12-15
+
+### Added
+
+- Einstellbares Cloud-Abfrageintervall von 10 bis 180 Sekunden, Standard 60 Sekunden.
+- Reconfigure-Flow zum Wechseln der Anlage und des Abfrageintervalls.
+- Live-MPPT-1/2-Sensoren für Spannung, Strom, Leistung, Tages- und Gesamtertrag.
+- Dynamische Cloud-Entitäten nach Feldpräsenz statt festen Batterie-, Zähler- oder MPPT-Annahmen.
+- Gerätebildschirm, Logger und Temperatur für verifizierte Live-Felder.
+- Gültige HACS- und lokale Integrations-PNG-Icons in Standard- und 2x-Größe.
+
+### Changed
+
+- Batterie-, Zähler- und MPPT-Entitäten werden nur angelegt, wenn die Cloud das Feld liefert.
+- Geräteinventar und Loggerdaten werden gecacht, um API-Last bei kurzen Abfrageintervallen zu reduzieren.
+- 10-Sekunden-Polling startet kein Turbo und keinen Schreibpfad.
+
+### Fixed
+
+- Das initial gewählte Intervall wird aus dem Config Entry übernommen.
+- Stations-ID wird nicht mehr als Geräte-Seriennummer ausgegeben.
+- Diagnosedaten pseudonymisieren Node-IDs und redigieren Anlagen-, Benutzer- und Zugangsdaten.
+
+### Verification
+
+- 75 Tests lokal bestanden.
+- Rein lesende Live-Probe für PV, MPPT, Temperatur und Ertrag erfolgreich.
+- Ruff, Ruff-Format und MyPy grün.
+- Integrationsicon, HACS-Assets und Hassfest-Metadaten lokal geprüft.
+
 ## 0.4.0-rc1 - 2026-12-15
 
 ### Added
 
-- Optionale rein lesende TSUN-Smart-Cloud-Datenquelle mit Benutzername/Passwort, Anlagenauswahl und 5–60-Minuten-Abfrage.
+- Optionale rein lesende TSUN-Smart-Cloud-Datenquelle mit Benutzername/Passwort, Anlagenauswahl und 10–180-Sekunden-Abfrage.
 - Reauthentifizierungsablauf, der nur den gespeicherten SHA-256-Passworthash ersetzt.
 - Y-Serie-Wechselrichtererkennung sowie PV-Leistung, Ertragswerte, Batterie-, Hausverbrauchs- und Netzsensoren.
 - Öffentliche API- und Architektur-Dokumentation mit Feldmapping und Sicherheitsgrenzen.

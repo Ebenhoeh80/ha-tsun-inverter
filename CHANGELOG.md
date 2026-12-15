@@ -9,11 +9,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 
 ## [Unreleased]
 
+## 0.5.0 - 2026-12-15
+
+### Added
+
+- Configurable cloud polling interval from 10 to 180 seconds, default 60 seconds.
+- Reconfigure flow for changing the TSUN plant and polling interval.
+- Live MPPT 1/2 voltage, current, power, today and total generation entities.
+- Dynamic cloud entity creation from field presence instead of fixed battery, meter or MPPT assumptions.
+- Device-screen, logger and live temperature support for verified fields.
+- Valid HACS and local integration PNG icons in standard and 2× sizes.
+
+### Changed
+
+- Battery, meter and MPPT entities are created only when the cloud response contains the corresponding field.
+- Device inventory and logger data are cached to reduce Cloud API load at short polling intervals.
+- 10-second polling does not start Turbo or any write endpoint.
+
+### Fixed
+
+- Cloud interval from the initial config entry is now honored instead of falling back to 5 minutes.
+- Station fallback nodes no longer expose a numeric station ID as a device serial number.
+- Diagnostics pseudonymize node IDs and redact station, username and credential fields.
+
+### Verification
+
+- 75 tests passing locally.
+- Live read-only probe verified PV, MPPT, temperature and generation fields.
+- Ruff, Ruff format and MyPy pass.
+- Integration icon, HACS assets and Hassfest metadata verified locally.
+
 ## 0.4.0-rc1 - 2026-12-15
 
 ### Added
 
-- Optional read-only TSUN Smart cloud source with username/password login, plant selection and 5–60 minute polling.
+- Optional read-only TSUN Smart cloud source with username/password login, plant selection and 10–180 second polling.
 - Reauthentication flow that replaces only the stored SHA-256 password hash.
 - Y-series inverter discovery and PV power, generation totals, battery, house-consumption and grid sensors.
 - Cloud API and architecture documentation, including field mapping and security boundaries.
