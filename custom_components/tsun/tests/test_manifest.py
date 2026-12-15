@@ -21,6 +21,8 @@ _ALLOWED_KEYS = {
     "requirements",
     "dependencies",
     "after_dependencies",
+    "categories",
+    "connectivity",
     "quality_scale",
     "loggers",
 }
@@ -37,6 +39,13 @@ def test_manifest_nutzt_ha_mqtt_integration():
     data = json.loads(_MANIFEST.read_text(encoding="utf-8"))
     assert "mqtt" in data["after_dependencies"]
     assert data["requirements"] == []
+
+
+def test_manifest_marktplatz_kategorien_und_connectivity():
+    """Marketplace und HACS erhalten klare Energy-/Cloud-/MQTT-Kategorien."""
+    data = json.loads(_MANIFEST.read_text(encoding="utf-8"))
+    assert data["categories"] == ["energy.solar_batteries"]
+    assert set(data["connectivity"]) == {"cloud", "mqtt"}
 
 
 def test_manifest_version_und_codeowners():

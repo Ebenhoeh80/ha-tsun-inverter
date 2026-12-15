@@ -2,6 +2,27 @@ Deutsche Fassung: [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 # TSUN Inverter - Release Notes
 
+## 0.5.1 - 2026-12-15
+
+- **Version:** 0.5.1
+- **Repository:** https://github.com/Ebenhoeh80/ha-tsun-inverter
+
+### Main changes
+
+- Adds Marketplace/HACS readiness metadata, categories and connectivity.
+- Adds My Home Assistant link and complete EN/DE documentation.
+- Adds catalog submission and brand documentation.
+- No Cloud/MQTT runtime behavior changed.
+
+### Verification
+
+- 76 local tests, Ruff, format and MyPy pass.
+- HACS, Hassfest and CodeQL pass for the repository.
+
+### Deutsche Zusammenfassung
+
+- Katalogbereitschaft und Brand-Dokumentation ergänzt, kein Runtime-Verhalten geändert.
+
 ## 0.5.0 - 2026-12-15
 
 - **Version:** 0.5.0
@@ -18,7 +39,7 @@ Deutsche Fassung: [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 ### Verification
 
-- 76 tests passing locally.
+- 77 tests passing locally.
 - Live read-only probe verified PV, MPPT, temperature and generation fields.
 - Ruff, format and MyPy green; GitHub CI/HACS/Hassfest passed on the final main commit.
 - No Turbo start or write endpoint.
@@ -30,7 +51,7 @@ Four-perspective review completed: integration/API, live HAOS evidence, security
 ### Deutsche Zusammenfassung
 
 - Stabiles Cloud-Release mit 10–180-Sekunden-Polling, Reconfigure, dynamischen Entitäten und Live-MPPT-Mapping.
-- 76 lokale Tests, Ruff/Format/MyPy grün, kein Turbo- oder Schreibpfad.
+- 77 lokale Tests, Ruff/Format/MyPy grün, kein Turbo- oder Schreibpfad.
 
 ## 0.4.0-rc1 - 2026-12-15
 

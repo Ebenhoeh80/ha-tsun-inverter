@@ -2,6 +2,32 @@
 
 # TSUN Inverter - Release Notes
 
+## 0.5.1 - 2026-12-15
+
+- **Version:** 0.5.1
+- **Repository:** https://github.com/Ebenhoeh80/ha-tsun-inverter
+
+### Main changes
+
+- Adds Marketplace/HACS readiness metadata, categories and connectivity.
+- Adds My Home Assistant repository link and matching English/German documentation.
+- Adds catalog-submission documentation and complete brand assets.
+- Keeps Cloud/MQTT behavior unchanged.
+
+### Verification
+
+- 77 tests, Ruff, format and MyPy pass locally.
+- HACS, Hassfest and CodeQL checks pass for the repository.
+
+<details><summary>Deutsch</summary>
+
+- Marketplace-/HACS-Aufnahmemetadaten, Kategorien und Connectivity ergänzt.
+- My-Home-Assistant-Link sowie DE-/EN-Dokumentation ergänzt.
+- Katalog-Aufnahme- und Brand-Dokumentation ergänzt.
+- Kein Verhalten des Cloud-/MQTT-Datenpfads geändert.
+
+</details>
+
 ## 0.5.0 - 2026-12-15
 
 - **Version:** 0.5.0
@@ -18,7 +44,7 @@
 
 ### Verification
 
-- 76 tests passing locally.
+- 77 tests passing locally.
 - Live read-only cloud probe verified PV, MPPT, temperature and generation fields.
 - Ruff, Ruff format and MyPy green; GitHub CI and HACS/Hassfest passed on the final main commit.
 - No Turbo start or write endpoint is implemented.
@@ -35,7 +61,7 @@ Four-perspective review completed: integration/API, live HAOS evidence, security
 - Dynamische Batterie-, Zähler- und MPPT-Entitäten nach Feldpräsenz.
 - Geräteinventar und Loggerdaten werden für geringere API-Last gecacht.
 - Gültige HACS-/Integrationsicons ergänzt.
-- 76 Tests, Ruff, Format und MyPy grün.
+- 77 Tests, Ruff, Format und MyPy grün.
 - Kein Turbo-Start oder Schreibpfad.
 
 </details>

@@ -2,6 +2,27 @@
 
 [English](RELEASE_NOTES.md) · [Deutsch](RELEASE_NOTES.de.md)
 
+## 0.5.1 - 2026-12-15
+
+- **Version:** 0.5.1
+- **Repository:** https://github.com/Ebenhoeh80/ha-tsun-inverter
+
+### Hauptänderungen
+
+- Marketplace-/HACS-Aufnahmemetadaten, Kategorien und Connectivity ergänzt.
+- My-Home-Assistant-Link und vollständige DE-/EN-Dokumentation.
+- Katalog-Aufnahme- und Brand-Dokumentation ergänzt.
+- Kein Verhalten des Cloud-/MQTT-Datenpfads geändert.
+
+### Verifikation
+
+- 77 lokale Tests sowie Ruff, Format und MyPy grün.
+- HACS, Hassfest und CodeQL für das Repository grün.
+
+### English summary
+
+- Adds catalog readiness metadata and brand documentation without changing runtime behavior.
+
 ## 0.5.0 - 2026-12-15
 
 - **Version:** 0.5.0
@@ -18,7 +39,7 @@
 
 ### Verifikation
 
-- 76 Tests lokal bestanden.
+- 77 Tests lokal bestanden.
 - Rein lesende Live-Probe für PV, MPPT, Temperatur und Ertrag erfolgreich.
 - Ruff, Format und MyPy grün; GitHub-CI und HACS/Hassfest auf dem finalen Main-Commit erfolgreich.
 - Kein Turbo-Start oder Schreibpfad.
