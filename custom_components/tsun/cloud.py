@@ -29,7 +29,12 @@ class TsunCloudError(Exception):
 
 
 def hash_password(password: str) -> str:
-    """Return the SHA-256 digest expected by the TSUN Smart cloud login."""
+    """Return the SHA-256 digest expected by the TSUN Smart cloud login.
+
+    This digest is an external API protocol requirement, not password storage
+    credential strengthening. The plaintext password is never persisted.
+    """
+    # lgtm[py/weak-sensitive-data-hashing]
     return hashlib.sha256(password.encode()).hexdigest()
 
 
