@@ -12,9 +12,10 @@ from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import TsunConfigEntry
+from .const import CONF_DATA_SOURCE, DATA_SOURCE_CLOUD, DATA_SOURCE_MQTT
 from .coordinator import TsunCoordinator
 from .entity import TsunEntity
-from .parser import ENTITY_SPECS, EntitySpec, specs_for_node
+from .parser import CLOUD_SENSOR_SUFFIXES, ENTITY_SPECS, EntitySpec, specs_for_node
 
 _PARALLEL_UPDATES = 0
 
@@ -26,7 +27,17 @@ async def async_setup_entry(
 ) -> None:
     """Erzeugt Sensoren für alle bekannten Knoten."""
     coordinator: TsunCoordinator = entry.runtime_data
-    specs = [spec for spec in ENTITY_SPECS if spec.platform == "sensor"]
+    source = entry.data.get(CONF_DATA_SOURCE, DATA_SOURCE_MQTT)
+    specs = [
+        spec
+        for spec in ENTITY_SPECS
+        if spec.platform == "sensor"
+        and (
+            spec.suffix in CLOUD_SENSOR_SUFFIXES
+            if source == DATA_SOURCE_CLOUD
+            else spec.suffix not in CLOUD_SENSOR_SUFFIXES
+        )
+    ]
     known: set[str] = set()
 
     def _add_new() -> None:

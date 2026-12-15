@@ -7,7 +7,17 @@
       "sw_exception": { "default": "mdi:counter" },
       "at_command_blocked": { "default": "mdi:alert" },
       "mqtt_published": { "default": "mdi:mqtt" },
-      "mqtt_received": { "default": "mdi:mqtt" }
+      "mqtt_received": { "default": "mdi:mqtt" },
+      "pv_power": { "default": "mdi:solar-power" },
+      "pv_today": { "default": "mdi:solar-panel" },
+      "pv_month": { "default": "mdi:calendar-month" },
+      "pv_year": { "default": "mdi:calendar" },
+      "pv_total": { "default": "mdi:counter" },
+      "battery_soc": { "default": "mdi:battery" },
+      "battery_power": { "default": "mdi:battery-charging" },
+      "remaining_energy": { "default": "mdi:battery-clock" },
+      "use_power": { "default": "mdi:home-lightning-bolt" },
+      "grid_power": { "default": "mdi:transmission-tower" }
     },
     "binary_sensor": {
       "online": { "default": "mdi:check-network" }

@@ -56,7 +56,7 @@ async def async_fetch_release(hass: HomeAssistant) -> ReleaseInfo | None:
         async with session.get(_RELEASES_URL, timeout=_REQUEST_TIMEOUT) as response:
             response.raise_for_status()
             payload = await response.json()
-    except aiohttp.ClientError, TimeoutError, ValueError:
+    except (aiohttp.ClientError, TimeoutError, ValueError):
         return None
 
     if not isinstance(payload, dict):

@@ -1,0 +1,152 @@
+"""Unit tests for the read-only TSUN Smart cloud client."""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+from typing import cast
+
+import aiohttp
+
+from custom_components.tsun.cloud import (
+    TsunAuthError,
+    TsunCloudApi,
+    hash_password,
+)
+
+
+class FakeResponse:
+    def __init__(self, status: int, body: dict) -> None:
+        self.status = status
+        self._body = body
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, exc_type, exc, tb) -> None:
+        return None
+
+    async def json(self, content_type=None):
+        return self._body
+
+
+class FakeSession:
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, str, dict | None]] = []
+        self._login = True
+
+    def post(self, url: str, **kwargs):
+        self.calls.append(("POST", url, kwargs.get("data")))
+        if "/oauth2-s/oauth/token" in url:
+            if not self._login:
+                return FakeResponse(401, {"error": "invalid_grant"})
+            return FakeResponse(
+                200,
+                {
+                    "access_token": "TEST_TOKEN",
+                    "refresh_token": "TEST_REFRESH",
+                    "expires_in": 3600,
+                },
+            )
+        return FakeResponse(200, {"data": []})
+
+    def request(self, method: str, url: str, **kwargs):
+        self.calls.append((method, url, kwargs.get("json")))
+        if "/station-s/station/query/list" in url:
+            return FakeResponse(
+                200,
+                {
+                    "data": [
+                        {
+                            "station": {
+                                "id": 123456,
+                                "name": "Test Station",
+                                "networkStatus": "NORMAL",
+                            }
+                        }
+                    ]
+                },
+            )
+        if "/statistic/current/flow/" in url:
+            return FakeResponse(
+                200,
+                {
+                    "stationCurrentDto": {
+                        "generationPower": 10.8,
+                        "generationValue": 0.0,
+                        "batterySoc": None,
+                    }
+                },
+            )
+        if "/device/common" in url:
+            return FakeResponse(
+                200,
+                {
+                    "data": [
+                        {
+                            "deviceSn": "YTESTSERIAL001",
+                            "deviceType": 15,
+                            "productId": "TEST_PRODUCT",
+                            "deviceStatus": 1,
+                        },
+                        {
+                            "deviceSn": "TESTLOGGER001",
+                            "deviceType": 18,
+                            "productId": "TEST_LOGGER",
+                            "deviceStatus": 1,
+                        },
+                    ]
+                },
+            )
+        return FakeResponse(200, {})
+
+
+def test_password_hash_is_lowercase_sha256() -> None:
+    assert hash_password("pw") == hashlib.sha256(b"pw").hexdigest()
+
+
+def test_login_and_station_discovery() -> None:
+    session = FakeSession()
+    api = TsunCloudApi(
+        cast(aiohttp.ClientSession, session),
+        "test@example.invalid",
+        "hash",
+    )
+
+    asyncio.run(api.login())
+    stations = asyncio.run(api.stations())
+
+    assert stations == [
+        {"id": 123456, "name": "Test Station", "networkStatus": "NORMAL"}
+    ]
+
+
+def test_current_flow_and_devices_are_read() -> None:
+    session = FakeSession()
+    api = TsunCloudApi(
+        cast(aiohttp.ClientSession, session),
+        "test@example.invalid",
+        "hash",
+    )
+    asyncio.run(api.login())
+
+    flow = asyncio.run(api.current_flow(123456))
+    devices = asyncio.run(api.devices(123456))
+
+    assert flow["generationPower"] == 10.8
+    assert devices[0]["deviceSn"] == "YTESTSERIAL001"
+
+
+def test_auth_rejection_is_typed() -> None:
+    session = FakeSession()
+    session._login = False
+    api = TsunCloudApi(
+        cast(aiohttp.ClientSession, session),
+        "test@example.invalid",
+        "hash",
+    )
+    try:
+        asyncio.run(api.login())
+    except TsunAuthError:
+        return
+    raise AssertionError("TsunAuthError expected")

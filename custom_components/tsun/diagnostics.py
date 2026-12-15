@@ -13,13 +13,21 @@ from .const import (
     CONF_MQTT_HOST,
     CONF_MQTT_PASSWORD,
     CONF_MQTT_USER,
+    CONF_PASSWORD_HASH,
+    CONF_USERNAME,
     PLATFORMS,
     STALE_TIMEOUT_SECONDS,
     VERSION,
 )
 from .coordinator import TsunCoordinator
 
-_TO_REDACT = {CONF_MQTT_HOST, CONF_MQTT_PASSWORD, CONF_MQTT_USER}
+_TO_REDACT = {
+    CONF_MQTT_HOST,
+    CONF_MQTT_PASSWORD,
+    CONF_MQTT_USER,
+    CONF_PASSWORD_HASH,
+    CONF_USERNAME,
+}
 
 
 async def async_get_config_entry_diagnostics(

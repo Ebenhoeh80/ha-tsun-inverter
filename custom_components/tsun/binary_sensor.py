@@ -67,4 +67,11 @@ class TsunBinarySensor(TsunEntity, BinarySensorEntity):
         )
         if value is None:
             return None
-        return str(value) == "on"
+        if isinstance(value, bool):
+            return value
+        text = str(value).strip().lower()
+        if text in {"1", "true", "online", "on", "yes"}:
+            return True
+        if text in {"0", "false", "offline", "off", "no", "all_offline"}:
+            return False
+        return None

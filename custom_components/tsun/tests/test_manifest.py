@@ -35,7 +35,7 @@ def test_manifest_enthält_nur_zulässige_schlüssel():
 def test_manifest_nutzt_ha_mqtt_integration():
     """Der MQTT-Client kommt aus Home Assistant, nicht aus pip."""
     data = json.loads(_MANIFEST.read_text(encoding="utf-8"))
-    assert "mqtt" in data["dependencies"]
+    assert "mqtt" in data["after_dependencies"]
     assert data["requirements"] == []
 
 

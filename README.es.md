@@ -9,15 +9,22 @@
 
 [![Repositorio personalizado de HACS](https://img.shields.io/badge/HACS-custom-orange.svg)](https://hacs.xyz/docs/repositories)
 
-Integración de Home Assistant para inversores y baterías TSUN Gen3/Gen3+. Lee las mediciones del
-[proxy TSUN Gen3](https://github.com/s-allius/tsun-gen3-proxy) a través de MQTT y las expone como entidades
-nativas de Home Assistant.
+Integración de Home Assistant para inversores y baterías TSUN Gen3/Gen3+. Admite el
+[proxy TSUN Gen3](https://github.com/s-allius/tsun-gen3-proxy) local mediante MQTT y la API de TSUN Smart en modo solo lectura.
 
 ## Requisitos previos
 
+### Fuente MQTT
 - Home Assistant 2024.11.0 o posterior (necesario por `ConfigFlowResult` y la entrada de configuración del coordinador)
 - La integración MQTT de Home Assistant debe estar configurada
-- Un proxy TSUN Gen3 en ejecución que publique sus datos en el mismo broker (topic predeterminado `tsun/<node_id>/<group>`)
+- Un proxy TSUN Gen3 que publique sus datos en el mismo broker
+
+### Fuente de nube TSUN Smart
+- Una cuenta válida de la aplicación TSUN Smart
+- Una planta y un inversor visibles en esa cuenta
+- Acceso de red a `pro.talent-monitoring.com`
+
+La contraseña no se guarda en texto plano: se transforma en una huella SHA-256 antes de almacenarla en la entrada de configuración de Home Assistant.
 
 ## Instalación mediante HACS
 
@@ -25,7 +32,9 @@ nativas de Home Assistant.
 2. Añade `https://github.com/Ebenhoeh80/ha-tsun-inverter` con el tipo **Integration**.
 3. Busca «TSUN Inverter», instálalo y reinicia Home Assistant.
 4. **Ajustes → Dispositivos y servicios → Añadir integración** → selecciona «TSUN Inverter».
-5. Confirma la configuración. No hacen falta host, puerto, credenciales ni ID de nodo: la conexión usa la integración MQTT de Home Assistant ya configurada, y los inversores se detectan automáticamente.
+5. Elige la fuente de datos:
+   - **Proxy MQTT**: confirma la configuración; la integración MQTT existente detecta los inversores automáticamente.
+   - **Nube TSUN Smart**: introduce las credenciales de la aplicación, selecciona la planta si hace falta y elige un intervalo de 5 a 60 minutos.
 
 ## Instalación manual
 
@@ -36,6 +45,7 @@ Copia `custom_components/tsun/` en el directorio `config/custom_components/` de 
 | Plataforma | Entidad |
 |---|---|
 | Sensor | Potencia nominal, generación diaria, generación total |
+| Sensor (nube) | Potencia PV, producción PV hoy/mes/año/total, batería SOC/potencia, energía restante, consumo doméstico, potencia de red |
 | Sensor (diagnóstico) | Errores de software, comandos AT bloqueados, contadores MQTT |
 | Binary sensor | Estado en línea |
 | Number | Frecuencia de comandos AT |

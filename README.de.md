@@ -9,13 +9,21 @@
 
 [![HACS Custom Repository](https://img.shields.io/badge/HACS-custom-orange.svg)](https://hacs.xyz/docs/repositories)
 
-Home-Assistant-Integration für TSUN-Gen3/Gen3+-Wechselrichter und Batterien. Sie liest die Messwerte des [TSUN-Gen3-Proxys](https://github.com/s-allius/tsun-gen3-proxy) über MQTT aus und stellt sie als native Home-Assistant-Entitäten bereit.
+Home-Assistant-Integration für TSUN-Gen3/Gen3+-Wechselrichter und Batterien. Sie unterstützt den lokalen [TSUN-Gen3-Proxy](https://github.com/s-allius/tsun-gen3-proxy) über MQTT und die TSUN-Smart-Cloud read-only. Die Integration stellt native PV-, Batterie- und Diagnoseentitäten bereit.
 
 ## Voraussetzungen
 
+### MQTT-Datenquelle
 - Home Assistant 2024.11.0 oder neuer (wegen `ConfigFlowResult` und Koordinator-Config-Entry)
 - Die MQTT-Integration von Home Assistant muss konfiguriert sein
 - Ein laufender TSUN-Gen3-Proxy, der seine Daten an denselben Broker veröffentlicht (Standard-Topic `tsun/<node_id>/<group>`)
+
+### TSUN-Smart-Cloud-Datenquelle
+- Ein gültiges TSUN-Smart-App-Konto
+- Die Anlage und der Wechselrichter müssen in diesem Konto sichtbar sein
+- Internetzugang zu `pro.talent-monitoring.com`
+
+Cloud-Anmeldedaten werden nicht im Klartext gespeichert: Das Passwort wird vor dem Speichern im HA-Konfigurationseintrag als SHA-256-Hash verarbeitet.
 
 ## Installation über HACS
 
@@ -23,7 +31,9 @@ Home-Assistant-Integration für TSUN-Gen3/Gen3+-Wechselrichter und Batterien. Si
 2. `https://github.com/Ebenhoeh80/ha-tsun-inverter` als Typ **Integration** hinzufügen.
 3. „TSUN Inverter" suchen, installieren und Home Assistant neu starten.
 4. **Einstellungen → Geräte & Dienste → Integration hinzufügen** → „TSUN Inverter" auswählen.
-5. Die Einrichtung bestätigen. Host, Port, Zugangsdaten und Knoten-ID sind nicht nötig: Die Verbindung läuft über die bereits konfigurierte Home-Assistant-MQTT-Integration, die Wechselrichter werden automatisch erkannt.
+5. Die Datenquelle wählen:
+   - **MQTT-Proxy:** Einrichtung bestätigen. Die vorhandene Home-Assistant-MQTT-Integration erkennt Wechselrichter automatisch.
+   - **TSUN-Smart-Cloud:** App-Kontozugang, gegebenenfalls die Anlage und ein Abfrageintervall von 5 bis 60 Minuten auswählen.
 
 ## Manuelle Installation
 
@@ -34,6 +44,7 @@ Home-Assistant-Integration für TSUN-Gen3/Gen3+-Wechselrichter und Batterien. Si
 | Plattform | Entität |
 |---|---|
 | Sensor | Nennleistung, Tageserzeugung, Gesamterzeugung |
+| Sensor (Cloud) | PV-Leistung, PV heute/Monat/Jahr/Gesamt, Batterie-Ladestand/-leistung, Restenergie, Hausverbrauch, Netzleistung |
 | Sensor (Diagnose) | Softwarefehler, blockierte AT-Befehle, MQTT-Zähler |
 | Binärsensor | Online-Status |
 | Number | AT-Befehlsrate |
@@ -47,6 +58,13 @@ Neue Knoten werden automatisch erkannt, sobald der Proxy Daten veröffentlicht. 
 ## Hinweis zu doppelten Entitäten
 
 Der Proxy kann selbst MQTT-Discovery-Nachrichten veröffentlichen. Wenn beide Mechanismen aktiv sind, entstehen doppelte Entitäten. Entweder die Discovery im Proxy deaktivieren (`ha.discovery_prefix` auf einen unbenutzten Wert setzen) oder die automatisch erzeugten MQTT-Entitäten in Home Assistant ignorieren.
+
+## Technische Dokumentation
+
+- [Cloud-API-Vertrag](docs/API.de.md)
+- [Architektur](docs/ARCHITECTURE.de.md)
+- [English API documentation](docs/API.md)
+- [English architecture documentation](docs/ARCHITECTURE.md)
 
 ## Entwicklung
 

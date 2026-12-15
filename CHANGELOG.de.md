@@ -9,7 +9,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 
 ## [Unreleased]
 
+## 0.4.0-rc1 - 2026-12-15
+
+### Added
+
+- Optionale rein lesende TSUN-Smart-Cloud-Datenquelle mit Benutzername/Passwort, Anlagenauswahl und 5–60-Minuten-Abfrage.
+- Reauthentifizierungsablauf, der nur den gespeicherten SHA-256-Passworthash ersetzt.
+- Y-Serie-Wechselrichtererkennung sowie PV-Leistung, Ertragswerte, Batterie-, Hausverbrauchs- und Netzsensoren.
+- Öffentliche API- und Architektur-Dokumentation mit Feldmapping und Sicherheitsgrenzen.
+
 ### Changed
+
+- MQTT bleibt als rückwärtskompatible lokale Datenquelle erhalten; Cloud-Setup benötigt keine MQTT-Verfügbarkeit.
+- Cloud-Diagnosen redigieren Benutzername und Passwort-Hash.
+
+### Security
+
+- Kein Klartextpasswort, kein OAuth-Token und keine echte Gerätekennung wird gespeichert oder dokumentiert.
+- Keine Unlock- oder Schreib-Endpunkte werden aufgerufen.
+
+### Verification
+
+- Live-Probe rein lesend: Anmeldung, Anlagenerkennung, Y-Geräteerkennung und PV-/Messflussfelder verifiziert.
+- Lokale CI-äquivalente Prüfung: 65 Tests sowie Ruff-Lint/-Format und MyPy grün.
+
+### Documentation
 
 - Die README ist jetzt auf Englisch (Hauptfassung), Deutsch, Französisch und Spanisch verfügbar. Das doppelte `README.en.md` wurde entfernt; die Sprachleiste oben verlinkt alle vier Fassungen. Die Links der Support-Badges zeigen jetzt auf die richtigen Ziele.
 

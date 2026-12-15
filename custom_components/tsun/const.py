@@ -22,8 +22,21 @@ CONF_MQTT_PASSWORD = "mqtt_password"
 CONF_NODE_ID = "node_id"
 CONF_LATEST_VERSION = "latest_version"
 CONF_AT_RATE_LIMIT = "at_rate_limit"
+CONF_DATA_SOURCE = "data_source"
+CONF_USERNAME = "username"
+CONF_PASSWORD_HASH = "password_hash"
+CONF_PASSWORD = "password"
+CONF_STATION_ID = "station_id"
+CONF_STATION_NAME = "station_name"
+CONF_SCAN_INTERVAL = "scan_interval"
+
+DATA_SOURCE_MQTT = "mqtt"
+DATA_SOURCE_CLOUD = "cloud"
 
 DEFAULT_NODE_ID = "inverter"
+DEFAULT_SCAN_INTERVAL = 5
+MIN_SCAN_INTERVAL = 5
+MAX_SCAN_INTERVAL = 60
 DEFAULT_AT_RATE_LIMIT = 0
 
 TOPIC_PREFIX = "tsun"
@@ -62,5 +75,5 @@ UNIT_COUNT = "count"
 UNIT_RATE = "cmd/min"
 
 LOGGER = "custom_components.tsun"
-VERSION = "0.3.1"
+VERSION = "0.4.0"
 DEFAULT_VERSION = VERSION

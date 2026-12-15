@@ -6,7 +6,19 @@ import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from custom_components.tsun.config_flow import TsunConfigFlow, TsunOptionsFlow
-from custom_components.tsun.const import CONF_AT_RATE_LIMIT, CONF_LATEST_VERSION
+from custom_components.tsun.const import (
+    CONF_AT_RATE_LIMIT,
+    CONF_DATA_SOURCE,
+    CONF_LATEST_VERSION,
+    CONF_PASSWORD,
+    CONF_PASSWORD_HASH,
+    CONF_SCAN_INTERVAL,
+    CONF_STATION_ID,
+    CONF_STATION_NAME,
+    CONF_USERNAME,
+    DATA_SOURCE_CLOUD,
+    DATA_SOURCE_MQTT,
+)
 from custom_components.tsun.parser import extract_values, parse_topic
 from custom_components.tsun.tests.helpers import make_entry
 
@@ -86,7 +98,10 @@ def test_bestaetigung_erstellt_entry_mit_mqtt() -> None:
     ):
         result = asyncio.run(TsunConfigFlow.async_step_user(flow, {}))
     assert result["type"] == "create_entry"
-    flow.async_create_entry.assert_called_once_with(title="TSUN Inverter", data={})
+    flow.async_create_entry.assert_called_once_with(
+        title="TSUN Inverter",
+        data={CONF_DATA_SOURCE: DATA_SOURCE_MQTT},
+    )
 
 
 def test_optionen_schreiben_kein_latest_version() -> None:
@@ -114,3 +129,68 @@ def test_optionen_validieren_bereich() -> None:
         pass
     else:
         raise AssertionError("Werte > 100 müssen abgelehnt werden")
+
+
+def test_cloud_options_enthalten_nur_polling() -> None:
+    """Ein Cloud-Eintrag braucht kein MQTT-Steuerelement im Options-Flow."""
+    flow = MagicMock()
+    flow.config_entry = make_entry(
+        data={CONF_DATA_SOURCE: DATA_SOURCE_CLOUD},
+        options={},
+    )
+    asyncio.run(TsunOptionsFlow.async_step_init(flow, None))
+    schema = flow.async_show_form.call_args.kwargs["data_schema"]
+    keys = {str(key) for key in schema.schema}
+    assert CONF_SCAN_INTERVAL in keys
+    assert CONF_AT_RATE_LIMIT not in keys
+
+
+def test_cloud_credentials_erzeugen_entry() -> None:
+    """Eine erfolgreiche Cloud-Anmeldung erzeugt einen read-only Eintrag."""
+    flow = _flow()
+    flow.hass = MagicMock()
+    api = MagicMock()
+    api.login = AsyncMock()
+    api.stations = AsyncMock(return_value=[{"id": 123456, "name": "Test Plant"}])
+    with (
+        patch(
+            "custom_components.tsun.config_flow.async_get_clientsession",
+            return_value=MagicMock(),
+        ),
+        patch(
+            "custom_components.tsun.config_flow.TsunCloudApi",
+            return_value=api,
+        ),
+    ):
+        result = asyncio.run(
+            TsunConfigFlow.async_step_cloud_credentials(
+                flow,
+                {
+                    CONF_USERNAME: "test@example.invalid",
+                    CONF_PASSWORD: "synthetic-password",
+                    CONF_SCAN_INTERVAL: 10,
+                },
+            )
+        )
+    assert result["type"] == "create_entry"
+    data = flow.async_create_entry.call_args.kwargs["data"]
+    assert data[CONF_DATA_SOURCE] == DATA_SOURCE_CLOUD
+    assert data[CONF_USERNAME] == "test@example.invalid"
+    assert len(data[CONF_PASSWORD_HASH]) == 64
+    assert data[CONF_STATION_ID] == 123456
+    assert data[CONF_STATION_NAME] == "Test Plant"
+    assert data[CONF_SCAN_INTERVAL] == 10
+
+
+def test_reauth_unknown_entry_bricht_ab() -> None:
+    """Eine unbekannte Reauth-ID wird nicht still übernommen."""
+    flow = MagicMock()
+    flow.context = {"entry_id": "missing"}
+    flow.hass = MagicMock()
+    flow.hass.config_entries.async_get_entry.return_value = None
+    flow.async_abort.return_value = {
+        "type": "abort",
+        "reason": "unknown_entry",
+    }
+    result = asyncio.run(TsunConfigFlow.async_step_reauth_confirm(flow, None))
+    assert result["reason"] == "unknown_entry"

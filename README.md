@@ -9,15 +9,23 @@ English · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](RE
 
 [![HACS Custom Repository](https://img.shields.io/badge/HACS-custom-orange.svg)](https://hacs.xyz/docs/repositories)
 
-Home Assistant integration for TSUN Gen3/Gen3+ inverters and batteries. It reads the measurements of the
-[TSUN Gen3 proxy](https://github.com/s-allius/tsun-gen3-proxy) via MQTT and exposes them as native Home
-Assistant entities.
+Home Assistant integration for TSUN Gen3/Gen3+ inverters and batteries. It supports the local
+[TSUN Gen3 proxy](https://github.com/s-allius/tsun-gen3-proxy) via MQTT and the read-only TSUN Smart
+cloud API. It exposes native PV, battery and diagnostic entities.
 
 ## Prerequisites
 
+### MQTT source
 - Home Assistant 2024.11.0 or newer (required for `ConfigFlowResult` and the coordinator config entry)
 - The Home Assistant MQTT integration must be configured
 - A running TSUN Gen3 proxy publishing its data to the same broker (default topic `tsun/<node_id>/<group>`)
+
+### TSUN Smart cloud source
+- A valid TSUN Smart app account
+- The plant and inverter visible in that account
+- Internet access to `pro.talent-monitoring.com`
+
+Cloud credentials are not written in plaintext to the integration: the login password is converted to a SHA-256 hash before the HA config entry stores it.
 
 ## Installation via HACS
 
@@ -25,8 +33,9 @@ Assistant entities.
 2. Add `https://github.com/Ebenhoeh80/ha-tsun-inverter` with type **Integration**.
 3. Search for "TSUN Inverter", install it and restart Home Assistant.
 4. **Settings → Devices & services → Add integration** → select "TSUN Inverter".
-5. Confirm the setup. Host, port, credentials and node ID are not required: the connection uses the
-   already configured Home Assistant MQTT integration, and inverters are detected automatically.
+5. Choose the data source:
+   - **MQTT proxy:** confirm the setup. The existing Home Assistant MQTT integration detects inverters automatically.
+   - **TSUN Smart cloud:** enter the app account credentials, select the plant if needed, and choose a polling interval from 5 to 60 minutes.
 
 ## Manual installation
 
@@ -38,6 +47,7 @@ installation and restart HA.
 | Platform | Entity |
 |---|---|
 | Sensor | Rated power, daily generation, total generation |
+| Sensor (cloud) | PV power, PV today/month/year/total, battery SOC/power, remaining energy, house consumption, grid power |
 | Sensor (diagnostic) | Software errors, blocked AT commands, MQTT counters |
 | Binary sensor | Online status |
 | Number | AT command rate |
@@ -58,6 +68,13 @@ the configured node takes priority.
 The proxy can publish MQTT discovery messages itself. If both mechanisms are active, duplicate entities
 are created. Either disable discovery in the proxy (set `ha.discovery_prefix` to an unused value) or ignore
 the automatically created MQTT entities in Home Assistant.
+
+## Technical documentation
+
+- [Cloud API contract](docs/API.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [German API documentation](docs/API.de.md)
+- [German architecture documentation](docs/ARCHITECTURE.de.md)
 
 ## Development
 

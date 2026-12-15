@@ -2,6 +2,38 @@
 
 [English](RELEASE_NOTES.md) · [Deutsch](RELEASE_NOTES.de.md)
 
+## 0.4.0-rc1 - 2026-12-15
+
+- **Version:** 0.4.0
+- **Prerelease-Tag:** v0.4.0-rc1
+- **Repository:** https://github.com/Ebenhoeh80/ha-tsun-inverter
+
+### Hauptänderungen
+
+- Optionale rein lesende Anmeldung an der TSUN-Smart-Cloud.
+- Anlagenauswahl, Abfrage alle 5–60 Minuten und Reauthentication.
+- Y-Serie-Wechselrichtererkennung sowie Cloud-Sensoren für PV, Ertrag, Batterie, Verbrauch und Netz.
+- Öffentliche API- und Architektur-Dokumentation.
+- Bestehende MQTT-Proxy-Datenquelle bleibt aus Kompatibilitätsgründen erhalten; diese Release-Arbeit optimiert sie nicht.
+
+### Sicherheit und Umfang
+
+- Passwort wird vor dem Speichern als SHA-256-Hash verarbeitet; Klartextpasswort und OAuth-Tokens werden nicht persistiert.
+- Cloud-Aufrufe sind read-only. Kein Unlock- oder Schreibpfad ist implementiert.
+- Öffentliche Tests und Dokumentation verwenden ausschließlich synthetische Kennungen.
+
+### Verifikation
+
+- Rein lesende Live-Cloud-Probe am 2026-12-15: Anmeldung, Anlage, Y-Gerät sowie PV-Leistung und Ertragsfelder verifiziert.
+- Lokal 65 Tests bestanden; Ruff, Ruff-Format und MyPy bestanden.
+- Vollständige GitHub-CI sowie HACS-/Hassfest-Ergebnis folgen noch für den Release-Commit.
+
+### Installation
+
+1. Benutzerdefiniertes HACS-Repository bei Bedarf hinzufügen.
+2. Prerelease `v0.4.0-rc1` installieren.
+3. Im Einrichtungsdialog **TSUN-Smart-Cloud** wählen und App-Zugangsdaten eingeben.
+
 ## 0.3.1 - 2026-11-29
 
 - **Version:** 0.3.1
