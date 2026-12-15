@@ -34,7 +34,7 @@ def hash_password(password: str) -> str:
     This digest is an external API protocol requirement, not password storage
     credential strengthening. The plaintext password is never persisted.
     """
-    # codeql[py/weak-sensitive-data-hashing] -- external API protocol; not password storage
+    # codeql[py/weak-sensitive-data-hashing]
     return hashlib.sha256(password.encode()).hexdigest()
 
 
