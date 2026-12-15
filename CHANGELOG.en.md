@@ -34,7 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 
 ### Verification
 
-- 75 tests passing locally.
+- 76 tests passing locally.
 - Live read-only probe verified PV, MPPT, temperature and generation fields.
 - Ruff, Ruff format and MyPy pass.
 - Integration icon, HACS assets and Hassfest metadata verified locally.

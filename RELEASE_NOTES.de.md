@@ -18,7 +18,7 @@
 
 ### Verifikation
 
-- 75 Tests lokal bestanden.
+- 76 Tests lokal bestanden.
 - Rein lesende Live-Probe für PV, MPPT, Temperatur und Ertrag erfolgreich.
 - Ruff, Format und MyPy grün; GitHub-CI und HACS/Hassfest auf dem finalen Main-Commit erfolgreich.
 - Kein Turbo-Start oder Schreibpfad.

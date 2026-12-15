@@ -18,7 +18,7 @@ Deutsche Fassung: [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 ### Verification
 
-- 75 tests passing locally.
+- 76 tests passing locally.
 - Live read-only probe verified PV, MPPT, temperature and generation fields.
 - Ruff, format and MyPy green; GitHub CI/HACS/Hassfest passed on the final main commit.
 - No Turbo start or write endpoint.
@@ -30,7 +30,7 @@ Four-perspective review completed: integration/API, live HAOS evidence, security
 ### Deutsche Zusammenfassung
 
 - Stabiles Cloud-Release mit 10–180-Sekunden-Polling, Reconfigure, dynamischen Entitäten und Live-MPPT-Mapping.
-- 75 lokale Tests, Ruff/Format/MyPy grün, kein Turbo- oder Schreibpfad.
+- 76 lokale Tests, Ruff/Format/MyPy grün, kein Turbo- oder Schreibpfad.
 
 ## 0.4.0-rc1 - 2026-12-15
 
