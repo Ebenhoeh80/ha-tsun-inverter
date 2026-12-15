@@ -4,18 +4,21 @@ from __future__ import annotations
 
 import asyncio
 import time
+from datetime import timedelta
 from typing import Any, cast
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from homeassistant.exceptions import ConfigEntryNotReady
 
 from custom_components.tsun.cloud import TsunCloudApi
 from custom_components.tsun.const import (
     CONF_DATA_SOURCE,
+    CONF_SCAN_INTERVAL,
     CONF_STATION_ID,
     CONF_STATION_NAME,
     DATA_SOURCE_CLOUD,
 )
+from custom_components.tsun.coordinator import TsunCoordinator, _cloud_number
 from custom_components.tsun.tests.helpers import make_coordinator, make_entry
 
 
@@ -224,3 +227,30 @@ def test_cloud_update_normalisiert_pv_und_geraet() -> None:
         "online": True,
     }
     assert coordinator.last_seen("YTESTSERIAL001") is not None
+
+
+def test_cloud_number_accepts_only_scalar_numbers() -> None:
+    """Unbekannte Listen/Objekte und nicht-numerische Strings werden verworfen."""
+    assert _cloud_number("10.5") == 10.5
+    assert _cloud_number("12") == 12
+    assert _cloud_number({"value": 1}) is None
+    assert _cloud_number([1, 2]) is None
+    assert _cloud_number("n/a") is None
+    assert _cloud_number(True) is None
+
+
+def test_cloud_scan_interval_fallback_uses_entry_data() -> None:
+    """Die initial gewählte Abfragezeit hat Vorrang vor dem 5-Minuten-Default."""
+    entry = make_entry(
+        data={
+            CONF_DATA_SOURCE: DATA_SOURCE_CLOUD,
+            CONF_SCAN_INTERVAL: 10,
+        },
+        options={},
+    )
+    with patch(
+        "custom_components.tsun.coordinator.async_get_clientsession",
+        return_value=MagicMock(),
+    ):
+        coordinator = TsunCoordinator(MagicMock(), entry)
+    assert coordinator.update_interval == timedelta(minutes=10)

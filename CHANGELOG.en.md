@@ -31,7 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 ### Verification
 
 - Live read-only cloud probe: login, plant discovery, Y-series device discovery and PV/current-flow fields verified.
-- Local CI-equivalent checks: 65 tests, Ruff lint/format and MyPy green.
+- Local CI-equivalent checks: 71 tests, Ruff lint/format and MyPy green.
 
 ### Documentation
 

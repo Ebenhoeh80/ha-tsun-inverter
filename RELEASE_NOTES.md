@@ -25,7 +25,7 @@
 ### Verification
 
 - Read-only live cloud probe completed on 2026-12-15: login, one plant, Y-series device, PV power and generation fields verified.
-- 65 tests passed locally; Ruff, Ruff format and MyPy passed.
+- 71 tests passed locally; Ruff, Ruff format and MyPy passed.
 - Full GitHub CI and HACS/Hassfest results are pending for the release commit.
 
 ### Installation

@@ -31,7 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 ### Verification
 
 - Live-Probe rein lesend: Anmeldung, Anlagenerkennung, Y-Geräteerkennung und PV-/Messflussfelder verifiziert.
-- Lokale CI-äquivalente Prüfung: 65 Tests sowie Ruff-Lint/-Format und MyPy grün.
+- Lokale CI-äquivalente Prüfung: 71 Tests sowie Ruff-Lint/-Format und MyPy grün.
 
 ### Documentation
 

@@ -269,7 +269,13 @@ class TsunOptionsFlow(config_entries.OptionsFlow):
             fields[
                 vol.Optional(
                     CONF_SCAN_INTERVAL,
-                    default=current.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
+                    default=current.get(
+                        CONF_SCAN_INTERVAL,
+                        self.config_entry.data.get(
+                            CONF_SCAN_INTERVAL,
+                            DEFAULT_SCAN_INTERVAL,
+                        ),
+                    ),
                 )
             ] = vol.All(
                 vol.Coerce(int),
