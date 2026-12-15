@@ -20,8 +20,12 @@
 
 - 75 Tests lokal bestanden.
 - Rein lesende Live-Probe für PV, MPPT, Temperatur und Ertrag erfolgreich.
-- Ruff, Format und MyPy grün; GitHub-CI und HACS/Hassfest vor Veröffentlichung erforderlich.
+- Ruff, Format und MyPy grün; GitHub-CI und HACS/Hassfest auf dem finalen Main-Commit erfolgreich.
 - Kein Turbo-Start oder Schreibpfad.
+
+### Release-Gremium
+
+Vierperspektivenprüfung abgeschlossen: Integration/API, Live-/HAOS-Nachweis, Security/API und Gesamtrisiko. Empfehlung: **bedingtes GO**, begrenzt auf rein lesende Cloud-Bedienung. Live-Proben bestätigten PV-/MPPT-Felder und Turbo `NOT_SUPPORT`; kein Live-Code-Deployment und kein Write-/Unlock-Nachweis. Das abschließende Review korrigierte Intervallbegrenzung und ungültige Brand-Icons.
 
 ### English summary
 

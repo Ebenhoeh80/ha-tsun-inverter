@@ -20,8 +20,12 @@ Deutsche Fassung: [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 - 75 tests passing locally.
 - Live read-only probe verified PV, MPPT, temperature and generation fields.
-- Ruff, format and MyPy green; GitHub CI/HACS/Hassfest required before publication.
+- Ruff, format and MyPy green; GitHub CI/HACS/Hassfest passed on the final main commit.
 - No Turbo start or write endpoint.
+
+### Release gremium
+
+Four-perspective review completed: integration/API, live HAOS evidence, security/API and overall release risk. Recommendation: **conditional GO**, limited to read-only cloud operation. Live probes confirmed PV/MPPT fields and Turbo `NOT_SUPPORT`; no live code deployment or write/Unlock evidence was used. The final review corrected interval clamping and invalid brand assets.
 
 ### Deutsche Zusammenfassung
 
