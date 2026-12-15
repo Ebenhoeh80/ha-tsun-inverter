@@ -28,7 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 
 ### Fixed
 
-- Cloud interval from the initial config entry is now honored instead of falling back to 5 minutes.
+- Cloud interval from the initial config entry is now honored instead of using an implicit legacy fallback.
 - Station fallback nodes no longer expose a numeric station ID as a device serial number.
 - Diagnostics pseudonymize node IDs and redact station, username and credential fields.
 
