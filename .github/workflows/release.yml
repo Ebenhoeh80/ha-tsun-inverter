@@ -1,0 +1,88 @@
+name: Release TSUN integration
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+
+      - name: Verify tag and manifest version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+
+          with open("custom_components/tsun/manifest.json", encoding="utf-8") as handle:
+              version = json.load(handle)["version"]
+
+          tag = os.environ["TAG"]
+          if tag != f"v{version}":
+              raise SystemExit(f"Tag {tag} does not match manifest version {version}")
+          print(f"Tag {tag} matches manifest version {version}")
+          PY
+
+      - name: Build HACS release asset
+        run: |
+          set -euxo pipefail
+          rm -rf dist tsun.zip
+          mkdir -p dist
+          cp -a custom_components/tsun/. dist/
+          cp hacs.json dist/hacs.json
+          (cd dist && zip -r ../tsun.zip . -x '**/__pycache__/**' '**/*.pyc' '**/.DS_Store')
+          unzip -t tsun.zip
+          unzip -l tsun.zip | grep -q "manifest.json"
+
+      - name: Extract release notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+
+          version = os.environ["TAG"].lstrip("v")
+          with open("CHANGELOG.md", encoding="utf-8") as handle:
+              text = handle.read()
+
+          match = re.search(
+              rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## \[|\Z)",
+              text,
+              re.S | re.M,
+          )
+          if not match:
+              match = re.search(
+                  rf"^## {re.escape(version)}[^\n]*\n(.*?)(?=^## |\Z)",
+                  text,
+                  re.S | re.M,
+              )
+
+          notes = match.group(1).strip() if match else "See CHANGELOG.md for release details."
+          with open("release-notes.md", "w", encoding="utf-8") as handle:
+              handle.write(notes + "\n")
+          PY
+
+      - name: Publish release and asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --notes-file release-notes.md
+          else
+            gh release create "$TAG" --notes-file release-notes.md
+          fi
+          gh release upload "$TAG" tsun.zip --clobber

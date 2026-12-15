@@ -2,6 +2,31 @@ Deutsche Fassung: [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 # TSUN Inverter - Release Notes
 
+## 0.5.2 - 2026-12-16
+
+- **Version:** 0.5.2
+- **Repository:** https://github.com/Ebenhoeh80/ha-tsun-inverter
+
+### Main changes
+
+- Adds Home Assistant Bronze quality-scale metadata and a complete Gold-readiness gap record.
+- Adds an HACS/Marketplace release ZIP workflow and visible download counter.
+- Adds coverage enforcement at 65 percent.
+- Adds use cases, an automation example, troubleshooting and removal guidance.
+
+### Release gremium
+
+- Integration/API: **amber** — Gold gaps are explicit; 80 tests pass and the implementation remains read-only.
+- Live/HAOS: **amber** — 0.5.0 cloud evidence exists; no live deployment of 0.5.2 is documented yet.
+- Security/API: **amber** — credentials are hashed and no write endpoint is implemented, but remaining control-payload limitations must stay documented.
+- Overall risk: **conditional GO** — release ZIP, badges and quality metadata are packaging/documentation quickwins; no 0.5.2 behavior claim is made beyond these changes.
+
+### Verification
+
+- 80 tests passed in the local HAOS-compatible Linux environment.
+- Integration coverage was measured at 66 percent before the 65-percent CI gate was introduced.
+- Gold is not claimed: Silver test coverage and Platinum strict typing remain open.
+
 ## 0.5.1 - 2026-12-15
 
 - **Version:** 0.5.1

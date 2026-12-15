@@ -7,6 +7,7 @@
 <p align="center">
   <a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=Ebenhoeh80&repository=ha-tsun-inverter&category=integration"><img src="https://my.home-assistant.io/badges/marketplace_repository.svg" alt="Ouvrir dans le Marketplace"></a>
   <a href="https://github.com/Ebenhoeh80/ha-tsun-inverter/releases"><img src="https://img.shields.io/github/v/release/Ebenhoeh80/ha-tsun-inverter?style=for-the-badge" alt="GitHub Release"></a>
+  <a href="https://github.com/Ebenhoeh80/ha-tsun-inverter/releases"><img src="https://img.shields.io/github/downloads/Ebenhoeh80/ha-tsun-inverter/total?style=for-the-badge&label=T%C3%A9l%C3%A9chargements" alt="Téléchargements des releases"></a>
 </p>
 
 
@@ -69,6 +70,44 @@ Les nouveaux nœuds sont détectés automatiquement dès que le proxy publie des
 ## Remarque sur les entités en double
 
 Le proxy peut publier lui-même des messages de découverte MQTT. Si les deux mécanismes sont actifs, des entités en double sont créées. Soit désactivez la découverte dans le proxy (réglez `ha.discovery_prefix` sur une valeur inutilisée), soit ignorez les entités MQTT créées automatiquement dans Home Assistant.
+
+## Cas d'utilisation
+
+- Afficher les valeurs PV, batterie, compteur et MPPT dans le tableau de bord Énergie ou une vue personnalisée.
+- Alerter lorsqu'un onduleur devient indisponible ou qu'une erreur logicielle est signalée.
+- Comparer la production journalière et totale, l'état de la batterie et la consommation domestique.
+
+## Exemple d'automatisation
+
+```yaml
+automation:
+  - alias: "Alerter si l'onduleur TSUN est hors ligne"
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.tsun_inv_1_online
+        to: "off"
+        for:
+          minutes: 10
+    actions:
+      - action: persistent_notification.create
+        data:
+          title: "Onduleur TSUN hors ligne"
+          message: "L'onduleur TSUN n'est pas disponible depuis 10 minutes."
+```
+
+L'identifiant d'entité est un exemple; utilisez celui affiché dans **Paramètres → Appareils et services**.
+
+## Dépannage
+
+- **Aucune entité :** vérifiez les topics MQTT `tsun/#` ou l'identification cloud, la station et l'accès au compte.
+- **Connexion cloud refusée :** utilisez Reconfigurer ou le flux de réauthentification.
+- **Valeurs obsolètes :** attendez l'intervalle cloud ou vérifiez le proxy MQTT et le broker.
+- **Entités en double :** désactivez la découverte MQTT du proxy.
+- **Number/Select ne modifie pas l'onduleur :** aucun effet confirmé n'est disponible dans la version upstream actuelle.
+
+## Désinstallation
+
+Supprimez l'intégration dans **Paramètres → Appareils et services**, puis retirez son config entry. Aucun compte cloud, broker ou appareil n'est supprimé automatiquement.
 
 ## Développement
 

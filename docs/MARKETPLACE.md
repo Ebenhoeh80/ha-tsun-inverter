@@ -66,6 +66,7 @@ CI and Brand assets are on `main`.
 2. Run local Ruff, format, MyPy and pytest checks.
 3. Verify GitHub `test`, `hacs` and `hassfest` checks.
 4. Perform read-only live cloud and HAOS verification where available.
-5. Create an annotated tag and a full GitHub release.
-6. Open the `hacs/default/integration` catalog PR.
-7. Wait for HACS review and readback.
+5. Create an annotated tag. `.github/workflows/release.yml` verifies the manifest/tag match, builds `tsun.zip` and publishes or updates the GitHub release asset.
+6. Verify the `tsun.zip` asset, digest, manifest and visible GitHub download counter before catalog publication.
+7. Open the `hacs/default/integration` catalog PR.
+8. Wait for HACS review and readback.

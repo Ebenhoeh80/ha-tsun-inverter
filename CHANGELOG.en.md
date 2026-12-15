@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 
 ## [Unreleased]
 
+### Added
+
+- Release asset `tsun.zip` and GitHub download counter for HACS/Marketplace releases.
+
+## 0.5.2 - 2026-12-16
+
+### Added
+
+- Home Assistant Bronze quality-scale metadata and a documented Gold-readiness gap analysis.
+- Marketplace download badge and documented use cases, automation example, troubleshooting and removal instructions.
+- Coverage gate at 65 percent in GitHub CI.
+
+### Changed
+
+- Release workflow now builds and verifies `tsun.zip` before publishing it as a GitHub release asset.
+
 ## 0.5.1 - 2026-12-15
 
 ### Added

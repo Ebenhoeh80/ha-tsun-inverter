@@ -7,6 +7,7 @@
 <p align="center">
   <a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=Ebenhoeh80&repository=ha-tsun-inverter&category=integration"><img src="https://my.home-assistant.io/badges/marketplace_repository.svg" alt="Abrir en Marketplace"></a>
   <a href="https://github.com/Ebenhoeh80/ha-tsun-inverter/releases"><img src="https://img.shields.io/github/v/release/Ebenhoeh80/ha-tsun-inverter?style=for-the-badge" alt="GitHub Release"></a>
+  <a href="https://github.com/Ebenhoeh80/ha-tsun-inverter/releases"><img src="https://img.shields.io/github/downloads/Ebenhoeh80/ha-tsun-inverter/total?style=for-the-badge&label=Descargas" alt="Descargas de releases"></a>
 </p>
 
 
@@ -69,6 +70,44 @@ Los nodos nuevos se detectan automáticamente en cuanto el proxy publica datos. 
 ## Nota sobre entidades duplicadas
 
 El proxy puede publicar por sí mismo mensajes de descubrimiento MQTT. Si ambos mecanismos están activos, se crean entidades duplicadas. Desactiva el descubrimiento en el proxy (establece `ha.discovery_prefix` a un valor no utilizado) o ignora las entidades MQTT creadas automáticamente en Home Assistant.
+
+## Casos de uso
+
+- Mostrar valores PV, batería, contador y MPPT en el panel de energía o en una vista personalizada.
+- Alertar cuando un inversor deja de estar disponible o informa un error de software.
+- Comparar generación diaria y total, estado de la batería y consumo doméstico.
+
+## Ejemplo de automatización
+
+```yaml
+automation:
+  - alias: "Avisar si el inversor TSUN está sin conexión"
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.tsun_inv_1_online
+        to: "off"
+        for:
+          minutes: 10
+    actions:
+      - action: persistent_notification.create
+        data:
+          title: "Inversor TSUN sin conexión"
+          message: "El inversor TSUN no está disponible desde hace 10 minutos."
+```
+
+La ID de entidad es un ejemplo; usa la ID real de **Configuración → Dispositivos y servicios**.
+
+## Solución de problemas
+
+- **No aparecen entidades:** verifica los topics MQTT `tsun/#` o el inicio de sesión cloud, la planta y el acceso a la cuenta.
+- **Se rechaza el acceso cloud:** usa Reconfigurar o el flujo de reautenticación.
+- **Valores obsoletos:** espera el intervalo cloud o revisa el proxy MQTT y el broker.
+- **Entidades duplicadas:** desactiva la detección MQTT del proxy.
+- **Number/Select no cambia el inversor:** la versión upstream actual no confirma ningún efecto.
+
+## Desinstalación
+
+Elimina la integración en **Configuración → Dispositivos y servicios** y elimina su config entry. No se elimina automáticamente ninguna cuenta cloud, broker o dispositivo.
 
 ## Desarrollo
 

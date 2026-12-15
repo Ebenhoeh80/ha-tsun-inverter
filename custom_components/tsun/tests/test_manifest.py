@@ -56,3 +56,44 @@ def test_manifest_version_und_codeowners():
     assert data["codeowners"] and all(
         owner.startswith("@") for owner in data["codeowners"]
     )
+
+
+def test_hacs_release_asset_ist_aktiviert():
+    """Die neue Release-ZIP erzeugt HACS-Installation und Download-Zählerpfad."""
+    root = Path(__file__).resolve().parents[3]
+    hacs = json.loads((root / "hacs.json").read_text(encoding="utf-8"))
+    assert hacs["zip_release"] is True
+    assert hacs["filename"] == "tsun.zip"
+    assert hacs["hide_default_branch"] is True
+
+
+def test_release_workflow_baut_asset():
+    """Der nächste Tag erzeugt prüfbar das Release-Asset und liest die Release-Notes."""
+    root = Path(__file__).resolve().parents[3]
+    workflow = (root / ".github" / "workflows" / "release.yml").read_text(
+        encoding="utf-8"
+    )
+    assert "tsun.zip" in workflow
+    assert "manifest.json" in workflow
+    assert "gh release upload" in workflow
+
+
+def test_download_badges_in_all_readmes():
+    """Die vier öffentlichen README-Fassungen zeigen den Release-Download-Zähler."""
+    root = Path(__file__).resolve().parents[3]
+    for name in ("README.md", "README.de.md", "README.fr.md", "README.es.md"):
+        text = (root / name).read_text(encoding="utf-8")
+        assert "github/downloads/Ebenhoeh80/ha-tsun-inverter/total" in text
+
+
+def test_quality_scale_metadata_and_gold_gap_file():
+    """Manifest and quality-scale file state an honest Bronze/Gold gap."""
+    data = json.loads(_MANIFEST.read_text(encoding="utf-8"))
+    assert data["quality_scale"] == "bronze"
+    root = Path(__file__).resolve().parents[3]
+    quality = (root / "custom_components" / "tsun" / "quality_scale.yaml").read_text(
+        encoding="utf-8"
+    )
+    assert "test-coverage:" in quality
+    assert "strict-typing:" in quality
+    assert "todo" in quality

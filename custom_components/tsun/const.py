@@ -76,5 +76,5 @@ UNIT_COUNT = "count"
 UNIT_RATE = "cmd/min"
 
 LOGGER = "custom_components.tsun"
-VERSION = "0.5.1"
+VERSION = "0.5.2"
 DEFAULT_VERSION = VERSION

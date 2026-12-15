@@ -2,5 +2,7 @@
   "name": "TSUN Inverter",
   "render_readme": true,
   "homeassistant": "2024.11.0",
-  "zip_release": false
+  "zip_release": true,
+  "filename": "tsun.zip",
+  "hide_default_branch": true
 }

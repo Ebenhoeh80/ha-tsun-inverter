@@ -14,6 +14,7 @@
   <a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=Ebenhoeh80&repository=ha-tsun-inverter&category=integration"><img src="https://my.home-assistant.io/badges/marketplace_repository.svg" alt="Open in Marketplace"></a>
   <a href="https://hacs.xyz/docs/repositories"><img src="https://img.shields.io/badge/HACS-custom-orange.svg?style=for-the-badge" alt="HACS Custom Repository"></a>
   <a href="https://github.com/Ebenhoeh80/ha-tsun-inverter/releases"><img src="https://img.shields.io/github/v/release/Ebenhoeh80/ha-tsun-inverter?style=for-the-badge" alt="GitHub Release"></a>
+  <a href="https://github.com/Ebenhoeh80/ha-tsun-inverter/releases"><img src="https://img.shields.io/github/downloads/Ebenhoeh80/ha-tsun-inverter/total?style=for-the-badge&label=Downloads" alt="Release downloads"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge" alt="License: MIT"></a>
 </p>
 
@@ -111,6 +112,45 @@ the configured node takes priority.
 The proxy can publish MQTT discovery messages itself. If both mechanisms are active, duplicate entities
 are created. Either disable discovery in the proxy (set `ha.discovery_prefix` to an unused value) or ignore
 the automatically created MQTT entities in Home Assistant.
+
+## Use cases
+
+- Display live PV, battery, meter and MPPT values on an Energy dashboard or custom view.
+- Alert when an inverter becomes unavailable or when software errors are reported.
+- Compare daily and total generation, battery state and house consumption.
+- Monitor the integration version without changing local or cloud device configuration.
+
+## Automation example
+
+```yaml
+automation:
+  - alias: "Alert when the TSUN inverter goes offline"
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.tsun_inv_1_online
+        to: "off"
+        for:
+          minutes: 10
+    actions:
+      - action: persistent_notification.create
+        data:
+          title: "TSUN inverter offline"
+          message: "The TSUN inverter has not been available for 10 minutes."
+```
+
+The entity ID is an example; use the actual entity ID from **Settings → Devices & services**.
+
+## Troubleshooting
+
+- **No entities:** confirm MQTT topics under `tsun/#`, or verify cloud login, station selection and account access.
+- **Cloud authentication fails:** use **Reconfigure** or the reauthentication repair, then check the app credentials.
+- **Stale values:** wait for the configured cloud poll interval or check the MQTT proxy and broker connection.
+- **Duplicate entities:** disable proxy MQTT discovery or remove the duplicate MQTT entities.
+- **Number/Select values do not change the inverter:** the upstream proxy currently provides no confirmed effect; these values are local remembered settings.
+
+## Removal
+
+Remove the integration under **Settings → Devices & services → Devices**, then delete the TSUN config entry. MQTT proxy topics stop being consumed after the entry is unloaded. No cloud, MQTT or device configuration is deleted automatically.
 
 ## Technical documentation
 
