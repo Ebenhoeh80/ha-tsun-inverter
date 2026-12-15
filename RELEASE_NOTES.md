@@ -18,7 +18,7 @@
 
 ### Verification
 
-- 75 tests passing locally.
+- 76 tests passing locally.
 - Live read-only cloud probe verified PV, MPPT, temperature and generation fields.
 - Ruff, Ruff format and MyPy green; GitHub CI and HACS/Hassfest passed on the final main commit.
 - No Turbo start or write endpoint is implemented.
@@ -35,7 +35,7 @@ Four-perspective review completed: integration/API, live HAOS evidence, security
 - Dynamische Batterie-, Zähler- und MPPT-Entitäten nach Feldpräsenz.
 - Geräteinventar und Loggerdaten werden für geringere API-Last gecacht.
 - Gültige HACS-/Integrationsicons ergänzt.
-- 75 Tests, Ruff, Format und MyPy grün.
+- 76 Tests, Ruff, Format und MyPy grün.
 - Kein Turbo-Start oder Schreibpfad.
 
 </details>

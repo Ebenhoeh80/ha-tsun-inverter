@@ -34,7 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 
 ### Verification
 
-- 75 Tests lokal bestanden.
+- 76 Tests lokal bestanden.
 - Rein lesende Live-Probe für PV, MPPT, Temperatur und Ertrag erfolgreich.
 - Ruff, Ruff-Format und MyPy grün.
 - Integrationsicon, HACS-Assets und Hassfest-Metadaten lokal geprüft.
