@@ -41,6 +41,9 @@ jobs:
           rm -rf dist tsun.zip
           mkdir -p dist
           cp -a custom_components/tsun/. dist/
+          rm -rf dist/tests
+          find dist -type d -name '__pycache__' -prune -exec rm -rf {} +
+          find dist -type f \( -name '*.pyc' -o -name '*.pyo' \) -delete
           cp hacs.json dist/hacs.json
           (cd dist && zip -r ../tsun.zip . -x '**/__pycache__/**' '**/*.pyc' '**/.DS_Store')
           unzip -t tsun.zip
