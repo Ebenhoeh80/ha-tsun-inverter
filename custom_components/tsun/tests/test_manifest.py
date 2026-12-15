@@ -84,3 +84,16 @@ def test_download_badges_in_all_readmes():
     for name in ("README.md", "README.de.md", "README.fr.md", "README.es.md"):
         text = (root / name).read_text(encoding="utf-8")
         assert "github/downloads/Ebenhoeh80/ha-tsun-inverter/total" in text
+
+
+def test_quality_scale_metadata_and_gold_gap_file():
+    """Manifest and quality-scale file state an honest Bronze/Gold gap."""
+    data = json.loads(_MANIFEST.read_text(encoding="utf-8"))
+    assert data["quality_scale"] == "bronze"
+    root = Path(__file__).resolve().parents[3]
+    quality = (root / "custom_components" / "tsun" / "quality_scale.yaml").read_text(
+        encoding="utf-8"
+    )
+    assert "test-coverage:" in quality
+    assert "strict-typing:" in quality
+    assert "todo" in quality

@@ -2,6 +2,31 @@
 
 [English](RELEASE_NOTES.md) · [Deutsch](RELEASE_NOTES.de.md)
 
+## 0.5.2 - 2026-12-16
+
+- **Version:** 0.5.2
+- **Repository:** https://github.com/Ebenhoeh80/ha-tsun-inverter
+
+### Hauptänderungen
+
+- Home-Assistant-Bronze-Qualitätsmetadaten und vollständige Gold-Reifeanalyse ergänzt.
+- HACS-/Marketplace-Release-ZIP und sichtbaren Download-Zähler ergänzt.
+- Coverage-Grenze bei 65 Prozent ergänzt.
+- Use-Cases, Automationsbeispiel, Troubleshooting und Deinstallation dokumentiert.
+
+### Release-Gremium
+
+- Integration/API: **Gelb** — Gold-Lücken sind explizit; 80 Tests bestehen und die Implementierung bleibt read-only.
+- Live/HAOS: **Gelb** — Live-Nachweis für 0.5.0 existiert; kein Live-Deployment von 0.5.2 dokumentiert.
+- Security/API: **Gelb** — Zugangsdaten werden gehasht und kein Schreib-Endpunkt implementiert; offene Steuer-Payload-Grenzen bleiben dokumentiert.
+- Gesamtrisiko: **bedingtes GO** — Release-ZIP, Badges und Qualitätsmetadaten sind Packaging-/Doku-Quickwins; darüber hinaus keine 0.5.2-Verhaltensbehauptung.
+
+### Verifikation
+
+- 80 Tests in der HAOS-kompatiblen Linux-Umgebung bestanden.
+- Integration-Coverage vorher bei 66 Prozent gemessen.
+- Gold wird nicht beansprucht: Silver-Test-Coverage und Platinum-strikte Typisierung bleiben offen.
+
 ## 0.5.1 - 2026-12-15
 
 - **Version:** 0.5.1

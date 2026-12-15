@@ -98,6 +98,45 @@ Neue Knoten werden automatisch erkannt, sobald der Proxy Daten veröffentlicht. 
 
 Der Proxy kann selbst MQTT-Discovery-Nachrichten veröffentlichen. Wenn beide Mechanismen aktiv sind, entstehen doppelte Entitäten. Entweder die Discovery im Proxy deaktivieren (`ha.discovery_prefix` auf einen unbenutzten Wert setzen) oder die automatisch erzeugten MQTT-Entitäten in Home Assistant ignorieren.
 
+## Use-Cases
+
+- Live-PV-, Batterie-, Zähler- und MPPT-Werte im Energie-Dashboard oder in einer eigenen Ansicht anzeigen.
+- Warnen, wenn ein Wechselrichter nicht mehr erreichbar ist oder Softwarefehler gemeldet werden.
+- Tages-/Gesamtertrag, Batteriestatus und Hausverbrauch vergleichen.
+- Die Integration-Version überwachen, ohne lokale oder Cloud-Gerätekonfiguration zu ändern.
+
+## Automationsbeispiel
+
+```yaml
+automation:
+  - alias: "Warnen, wenn der TSUN-Wechselrichter offline ist"
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.tsun_inv_1_online
+        to: "off"
+        for:
+          minutes: 10
+    actions:
+      - action: persistent_notification.create
+        data:
+          title: "TSUN-Wechselrichter offline"
+          message: "Der TSUN-Wechselrichter ist seit 10 Minuten nicht verfügbar."
+```
+
+Die Entity-ID ist ein Beispiel. Verwende die tatsächliche Entity-ID unter **Einstellungen → Geräte & Dienste**.
+
+## Troubleshooting
+
+- **Keine Entitäten:** MQTT-Themen unter `tsun/#` prüfen oder Cloud-Anmeldung, Anlagenauswahl und Kontozugriff bestätigen.
+- **Cloud-Anmeldung schlägt fehl:** **Neu konfigurieren** oder den Reauth-Reparaturablauf verwenden und App-Zugangsdaten prüfen.
+- **Veraltete Werte:** Cloud-Abfrageintervall abwarten oder MQTT-Proxy und Broker-Verbindung prüfen.
+- **Doppelte Entitäten:** Proxy-MQTT-Discovery deaktivieren oder doppelte MQTT-Entitäten entfernen.
+- **Number/Select ändern den Wechselrichter nicht:** Eine bestätigte Wirkung ist im derzeitigen Upstream-Proxy nicht belegt; die Werte sind lokale Merkwerte.
+
+## Deinstallation
+
+Die Integration unter **Einstellungen → Geräte & Dienste → Geräte** entfernen und den TSUN-Config-Entry löschen. Nach dem Entladen werden MQTT-Proxy-Themen nicht weiter konsumiert. Cloud-, MQTT- oder Gerätekonfigurationen werden nicht automatisch gelöscht.
+
 ## Technische Dokumentation
 
 - [Cloud-API-Vertrag](docs/API.de.md)

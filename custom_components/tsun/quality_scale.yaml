@@ -1,0 +1,88 @@
+# Home Assistant integration quality scale, status per rule.
+# Rules: https://developers.home-assistant.io/docs/quality_scale/
+# Status: done, todo, or exempt (exempt needs a reason).
+# Reviewed on 2026-12-16 against release 0.5.2. Update on every release.
+rules:
+  # Bronze
+  action-setup:
+    status: exempt
+    comment: The integration has no Home Assistant actions.
+  appropriate-polling: done
+  brands: done
+  common-modules: done
+  config-flow-test-coverage: done
+  config-flow: done
+  dependency-transparency: done
+  docs-actions:
+    status: exempt
+    comment: The integration exposes no Home Assistant actions.
+  docs-conditions:
+    status: exempt
+    comment: There are no conditional actions or scenes exposed by the integration.
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  docs-triggers:
+    status: exempt
+    comment: The integration does not provide trigger platforms.
+  entity-event-setup:
+    status: exempt
+    comment: The integration does not create event entities.
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done
+  test-before-setup: done
+  unique-config-entry: done
+
+  # Silver
+  action-exceptions:
+    status: exempt
+    comment: The integration has no actions whose exceptions need handling.
+  config-entry-unloading: done
+  docs-configuration-parameters: done
+  docs-installation-parameters: done
+  entity-unavailable: done
+  integration-owner: done
+  log-when-unavailable: done
+  parallel-updates: done
+  reauthentication-flow: done
+  test-coverage:
+    status: todo
+    comment: The measured integration coverage is 66 percent; increase it before a Silver claim.
+
+  # Gold
+  devices: done
+  diagnostics: done
+  discovery: done
+  discovery-update-info:
+    status: exempt
+    comment: Cloud plants and MQTT nodes have no network address that must be rediscovered.
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: done
+  docs-supported-devices: done
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices: done
+  entity-category: done
+  entity-device-class: done
+  entity-disabled-by-default:
+    status: exempt
+    comment: The integration has no intentionally noisy entity class that requires disabling by default.
+  entity-translations: done
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow: done
+  repair-issues:
+    status: todo
+    comment: Credential reauthentication is handled by ConfigEntryAuthFailed; an independent repair issue still needs review.
+  stale-devices: done
+
+  # Platinum
+  async-dependency: done
+  inject-websession: done
+  strict-typing:
+    status: todo
+    comment: MyPy runs, but strict mode and the strict-typing allowlist are not established yet.

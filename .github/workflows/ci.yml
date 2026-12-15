@@ -52,7 +52,7 @@ jobs:
         run: |
           coverage run --source=custom_components/tsun --omit=*/tests/* \
             -m pytest custom_components/tsun/tests -q --tb=short
-          coverage report -m
+          coverage report --fail-under=65 -m
 
   hacs:
     runs-on: ubuntu-latest

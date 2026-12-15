@@ -13,6 +13,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 
 - Release-Asset `tsun.zip` und GitHub-Download-Zähler für HACS-/Marketplace-Releases.
 
+## 0.5.2 - 2026-12-16
+
+### Added
+
+- Bronze-Qualitätsmetadaten für Home Assistant und dokumentierte Gold-Reifeanalyse.
+- Marketplace-Download-Badge sowie Use-Cases, Automationsbeispiel, Troubleshooting und Deinstallationshinweise.
+- Coverage-Gate bei 65 Prozent in der GitHub-CI.
+
+### Changed
+
+- Der Release-Workflow baut und prüft `tsun.zip`, bevor das GitHub-Release-Asset veröffentlicht wird.
+
 ## 0.5.1 - 2026-12-15
 
 ### Added

@@ -71,6 +71,44 @@ Les nouveaux nœuds sont détectés automatiquement dès que le proxy publie des
 
 Le proxy peut publier lui-même des messages de découverte MQTT. Si les deux mécanismes sont actifs, des entités en double sont créées. Soit désactivez la découverte dans le proxy (réglez `ha.discovery_prefix` sur une valeur inutilisée), soit ignorez les entités MQTT créées automatiquement dans Home Assistant.
 
+## Cas d'utilisation
+
+- Afficher les valeurs PV, batterie, compteur et MPPT dans le tableau de bord Énergie ou une vue personnalisée.
+- Alerter lorsqu'un onduleur devient indisponible ou qu'une erreur logicielle est signalée.
+- Comparer la production journalière et totale, l'état de la batterie et la consommation domestique.
+
+## Exemple d'automatisation
+
+```yaml
+automation:
+  - alias: "Alerter si l'onduleur TSUN est hors ligne"
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.tsun_inv_1_online
+        to: "off"
+        for:
+          minutes: 10
+    actions:
+      - action: persistent_notification.create
+        data:
+          title: "Onduleur TSUN hors ligne"
+          message: "L'onduleur TSUN n'est pas disponible depuis 10 minutes."
+```
+
+L'identifiant d'entité est un exemple; utilisez celui affiché dans **Paramètres → Appareils et services**.
+
+## Dépannage
+
+- **Aucune entité :** vérifiez les topics MQTT `tsun/#` ou l'identification cloud, la station et l'accès au compte.
+- **Connexion cloud refusée :** utilisez Reconfigurer ou le flux de réauthentification.
+- **Valeurs obsolètes :** attendez l'intervalle cloud ou vérifiez le proxy MQTT et le broker.
+- **Entités en double :** désactivez la découverte MQTT du proxy.
+- **Number/Select ne modifie pas l'onduleur :** aucun effet confirmé n'est disponible dans la version upstream actuelle.
+
+## Désinstallation
+
+Supprimez l'intégration dans **Paramètres → Appareils et services**, puis retirez son config entry. Aucun compte cloud, broker ou appareil n'est supprimé automatiquement.
+
 ## Développement
 
 Les contrôles locaux et la CI GitHub utilisent les mêmes outils épinglés (Ruff 0.17.6, MyPy 2.4.1, pytest 9.0.3, Home Assistant 2026.11.2). Home Assistant 2026.11 exige Python ≥ 3.14.2. Le `pyproject.toml` racine contient les règles Ruff, les options de formatage et `asyncio_mode = "auto"` pour `pytest-homeassistant`.
