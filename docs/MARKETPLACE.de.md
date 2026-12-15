@@ -65,6 +65,7 @@ CI und Brand-Assets müssen auf `main` stehen.
 2. Lokale Ruff-, Format-, MyPy- und Pytest-Prüfungen ausführen.
 3. GitHub `test`, `hacs` und `hassfest` auf Grün prüfen.
 4. Rein lesenden Live-Cloud- und HAOS-Nachweis durchführen, soweit verfügbar.
-5. Annotiertes Tag und vollständiges GitHub-Release erstellen.
-6. PR in `hacs/default/integration` eröffnen.
-7. HACS-Review und Readback abwarten.
+5. Annotiertes Tag erstellen. `.github/workflows/release.yml` prüft Manifest/Tag, baut `tsun.zip` und veröffentlicht oder aktualisiert das GitHub-Release-Asset.
+6. `tsun.zip`, Digest, Manifest und sichtbaren GitHub-Download-Zähler vor der Katalogveröffentlichung verifizieren.
+7. PR in `hacs/default/integration` eröffnen.
+8. HACS-Review und Readback abwarten.

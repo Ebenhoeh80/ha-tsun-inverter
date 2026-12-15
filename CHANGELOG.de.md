@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 
 ## [Unreleased]
 
+### Added
+
+- Release-Asset `tsun.zip` und GitHub-Download-Zähler für HACS-/Marketplace-Releases.
+
 ## 0.5.1 - 2026-12-15
 
 ### Added
