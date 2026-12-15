@@ -90,7 +90,8 @@ def test_diagnostics_redaction() -> None:
     assert "geheimpasswort" not in text
     assert "**REDACTED**" in text
     assert result["version"] == VERSION
-    assert "inv_1" in result["nodes"]
+    assert "inv_1" not in result["nodes"]
+    assert all(str(key).startswith("node-") for key in result["nodes"])
 
 
 def test_migration_entfernt_legacy_schluessel() -> None:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from datetime import UTC, datetime
 from typing import Any
 
@@ -14,6 +15,8 @@ from .const import (
     CONF_MQTT_PASSWORD,
     CONF_MQTT_USER,
     CONF_PASSWORD_HASH,
+    CONF_STATION_ID,
+    CONF_STATION_NAME,
     CONF_USERNAME,
     PLATFORMS,
     STALE_TIMEOUT_SECONDS,
@@ -26,8 +29,15 @@ _TO_REDACT = {
     CONF_MQTT_PASSWORD,
     CONF_MQTT_USER,
     CONF_PASSWORD_HASH,
+    CONF_STATION_ID,
+    CONF_STATION_NAME,
     CONF_USERNAME,
 }
+
+
+def _pseudonymize_node_id(node_id: str) -> str:
+    """Return a stable, non-reversible diagnostic key for a node."""
+    return f"node-{hashlib.sha256(node_id.encode()).hexdigest()[:12]}"
 
 
 async def async_get_config_entry_diagnostics(
@@ -45,8 +55,9 @@ async def async_get_config_entry_diagnostics(
     node_details: dict[str, Any] = {}
     for node_id, values in sorted(nodes.items()):
         seen = coordinator.last_seen_wall(node_id)
-        node_details[node_id] = {
-            "values": dict(values),
+        diagnostic_node_id = _pseudonymize_node_id(node_id)
+        node_details[diagnostic_node_id] = {
+            "values": async_redact_data(dict(values), {"station_name"}),
             "last_seen": datetime.fromtimestamp(seen, UTC).isoformat()
             if seen
             else None,
@@ -59,7 +70,7 @@ async def async_get_config_entry_diagnostics(
         "integration": "tsun",
         "config_entry": {
             "entry_id": "**REDACTED**",
-            "title": entry.title,
+            "title": "**REDACTED**",
             "unique_id": "**REDACTED**" if entry.unique_id else None,
             "data": async_redact_data(dict(entry.data), _TO_REDACT),
             "options": async_redact_data(dict(entry.options), _TO_REDACT),

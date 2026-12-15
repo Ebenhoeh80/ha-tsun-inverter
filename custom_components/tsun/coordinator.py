@@ -50,13 +50,34 @@ _LOGGER = logging.getLogger(LOGGER)
 DataT = dict[str, dict[str, Any]]
 
 
+def _cloud_number(value: Any) -> int | float | None:
+    """Accept only scalar numeric cloud values, including numeric strings."""
+    if value is None or isinstance(value, (bool, dict, list)):
+        return None
+    if isinstance(value, (int, float)):
+        return value
+    if isinstance(value, str):
+        text = value.strip()
+        if not text:
+            return None
+        try:
+            number = float(text)
+        except ValueError:
+            return None
+        return int(number) if number.is_integer() else number
+    return None
+
+
 class TsunCoordinator(DataUpdateCoordinator[DataT]):
     """Hält die neuesten Messwerte aller Knoten des Proxys vor."""
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         """Initialisiert den Koordinator ohne Polling-Intervall."""
         source = entry.data.get(CONF_DATA_SOURCE, DATA_SOURCE_MQTT)
-        minutes = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+        minutes = entry.options.get(
+            CONF_SCAN_INTERVAL,
+            entry.data.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
+        )
         super().__init__(
             hass,
             _LOGGER,
@@ -146,11 +167,8 @@ class TsunCoordinator(DataUpdateCoordinator[DataT]):
             or device.get("deviceType") == 15
         ]
         inverter = inverter_devices[0] if inverter_devices else None
-        node_id = (
-            str(inverter["deviceSn"])
-            if inverter and inverter.get("deviceSn")
-            else str(station_id)
-        )
+        serial = str(inverter.get("deviceSn") or "") if inverter else ""
+        node_id = serial if serial.startswith("Y") else f"station_{station_id}"
 
         network_status = flow.get("networkStatus")
         battery_status = flow.get("batteryStatus")
@@ -159,23 +177,29 @@ class TsunCoordinator(DataUpdateCoordinator[DataT]):
             "station_name": (
                 str(self.entry.data.get(CONF_STATION_NAME) or "") or str(node_id)
             ),
-            "pv_power": flow.get("generationPower"),
-            "pv_today": flow.get("generationValue"),
-            "pv_month": flow.get("generationValueMonth"),
-            "pv_year": flow.get("generationValueYear"),
-            "pv_total": flow.get("generationUploadTotal"),
-            "battery_soc": flow.get("batterySoc"),
-            "battery_power": battery_power,
+            "pv_power": _cloud_number(flow.get("generationPower")),
+            "pv_today": _cloud_number(flow.get("generationValue")),
+            "pv_month": _cloud_number(flow.get("generationValueMonth")),
+            "pv_year": _cloud_number(flow.get("generationValueYear")),
+            "pv_total": _cloud_number(flow.get("generationUploadTotal")),
+            "battery_soc": _cloud_number(flow.get("batterySoc")),
+            "battery_power": _cloud_number(battery_power),
             "battery_status": battery_status,
-            "charge_today": flow.get("chargeValue"),
-            "discharge_today": flow.get("dischargeValue"),
-            "charge_total": flow.get("chargeUploadTotal"),
-            "discharge_total": flow.get("dischargeUploadTotal"),
-            "remaining_energy": flow.get("remainingCapacity"),
-            "use_power": flow.get("usePower"),
-            "grid_power": flow.get("wirePower"),
+            "charge_today": _cloud_number(flow.get("chargeValue")),
+            "discharge_today": _cloud_number(flow.get("dischargeValue")),
+            "charge_total": _cloud_number(flow.get("chargeUploadTotal")),
+            "discharge_total": _cloud_number(flow.get("dischargeUploadTotal")),
+            "remaining_energy": _cloud_number(flow.get("remainingCapacity")),
+            "use_power": _cloud_number(flow.get("usePower")),
+            "grid_power": _cloud_number(flow.get("wirePower")),
             "online": (
-                None if network_status is None else network_status != "ALL_OFFLINE"
+                network_status
+                if isinstance(network_status, bool)
+                else (
+                    network_status != "ALL_OFFLINE"
+                    if isinstance(network_status, str)
+                    else None
+                )
             ),
         }
 

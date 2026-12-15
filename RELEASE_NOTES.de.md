@@ -25,7 +25,7 @@
 ### Verifikation
 
 - Rein lesende Live-Cloud-Probe am 2026-12-15: Anmeldung, Anlage, Y-Gerät sowie PV-Leistung und Ertragsfelder verifiziert.
-- Lokal 65 Tests bestanden; Ruff, Ruff-Format und MyPy bestanden.
+- Lokal 71 Tests bestanden; Ruff, Ruff-Format und MyPy bestanden.
 - Vollständige GitHub-CI sowie HACS-/Hassfest-Ergebnis folgen noch für den Release-Commit.
 
 ### Installation

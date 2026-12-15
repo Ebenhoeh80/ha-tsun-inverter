@@ -65,7 +65,7 @@ class TsunCloudApi:
             ) as response:
                 status = response.status
                 body = await response.json(content_type=None)
-        except (TimeoutError, aiohttp.ClientError) as err:
+        except (TimeoutError, aiohttp.ClientError, ValueError) as err:
             raise TsunCloudError("Cannot reach the TSUN cloud") from err
 
         if not isinstance(body, dict) or "access_token" not in body:
@@ -140,7 +140,7 @@ class TsunCloudApi:
                             http_status=response.status,
                         )
                     return await response.json(content_type=None)
-            except (TimeoutError, aiohttp.ClientError) as err:
+            except (TimeoutError, aiohttp.ClientError, ValueError) as err:
                 raise TsunCloudError(f"Cannot reach the TSUN cloud: {err}") from err
         raise TsunCloudError("TSUN cloud request failed after retry")
 
@@ -164,9 +164,12 @@ class TsunCloudApi:
         )
         if not isinstance(result, dict):
             return []
+        data = result.get("data")
+        if not isinstance(data, list):
+            return []
         return [
             item["station"]
-            for item in result.get("data", [])
+            for item in data
             if isinstance(item, dict) and "station" in item
         ]
 
@@ -189,5 +192,7 @@ class TsunCloudApi:
         )
         if not isinstance(result, dict):
             return []
-        data = result.get("data", [])
+        data = result.get("data")
+        if not isinstance(data, list):
+            return []
         return [item for item in data if isinstance(item, dict)]
