@@ -35,6 +35,8 @@ from .const import (
     DOMAIN,
     LOGGER,
     MAX_NODES,
+    MAX_SCAN_INTERVAL,
+    MIN_SCAN_INTERVAL,
     STALE_TIMEOUT_SECONDS,
     TOPIC_PREFIX,
 )
@@ -106,10 +108,16 @@ class TsunCoordinator(DataUpdateCoordinator[DataT]):
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         """Initialisiert den Koordinator ohne Polling-Intervall."""
         source = entry.data.get(CONF_DATA_SOURCE, DATA_SOURCE_MQTT)
-        seconds = entry.options.get(
-            CONF_SCAN_INTERVAL,
-            entry.data.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
-        )
+        try:
+            seconds = int(
+                entry.options.get(
+                    CONF_SCAN_INTERVAL,
+                    entry.data.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
+                )
+            )
+        except (TypeError, ValueError):
+            seconds = DEFAULT_SCAN_INTERVAL
+        seconds = max(MIN_SCAN_INTERVAL, min(MAX_SCAN_INTERVAL, seconds))
         super().__init__(
             hass,
             _LOGGER,

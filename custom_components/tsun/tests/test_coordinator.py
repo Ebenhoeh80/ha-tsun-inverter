@@ -315,7 +315,7 @@ def test_flatten_device_detail_maps_verified_mppt_fields() -> None:
 
 
 def test_cloud_scan_interval_fallback_uses_entry_data() -> None:
-    """Die initial gewählte Abfragezeit hat Vorrang vor dem 5-Minuten-Default."""
+    """Die initial gewählte Abfragezeit hat Vorrang vor dem 60-Sekunden-Default."""
     entry = make_entry(
         data={
             CONF_DATA_SOURCE: DATA_SOURCE_CLOUD,
@@ -329,3 +329,21 @@ def test_cloud_scan_interval_fallback_uses_entry_data() -> None:
     ):
         coordinator = TsunCoordinator(MagicMock(), entry)
     assert coordinator.update_interval == timedelta(seconds=10)
+
+
+def test_cloud_scan_interval_is_clamped() -> None:
+    """Unerlaubte alte oder manuell gesetzte Intervallwerte werden begrenzt."""
+    for stored, expected in ((5, 10), (181, 180), ("invalid", 60)):
+        entry = make_entry(
+            data={
+                CONF_DATA_SOURCE: DATA_SOURCE_CLOUD,
+                CONF_SCAN_INTERVAL: stored,
+            },
+            options={},
+        )
+        with patch(
+            "custom_components.tsun.coordinator.async_get_clientsession",
+            return_value=MagicMock(),
+        ):
+            coordinator = TsunCoordinator(MagicMock(), entry)
+        assert coordinator.update_interval == timedelta(seconds=expected)
