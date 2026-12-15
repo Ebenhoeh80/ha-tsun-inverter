@@ -1,4 +1,14 @@
-# TSUN Inverter – Integración de Home Assistant
+<p align="center">
+  <img src="custom_components/tsun/brand/icon@2x.png" alt="TSUN Inverter" width="128">
+</p>
+
+<h1 align="center">TSUN Inverter para Home Assistant</h1>
+
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=Ebenhoeh80&repository=ha-tsun-inverter&category=integration"><img src="https://my.home-assistant.io/badges/marketplace_repository.svg" alt="Abrir en Marketplace"></a>
+  <a href="https://github.com/Ebenhoeh80/ha-tsun-inverter/releases"><img src="https://img.shields.io/github/v/release/Ebenhoeh80/ha-tsun-inverter?style=for-the-badge" alt="GitHub Release"></a>
+</p>
+
 
 [![Patrocinar en GitHub](https://img.shields.io/badge/%E2%9D%A4%20Patrocinar%20en%20GitHub-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Ebenhoeh80)
 [![Donar con PayPal](https://img.shields.io/badge/%E2%9D%A4%20Donar%20con%20PayPal-00457C.svg?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/pool/9p84qTHCFr?sr=wccr)

@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 
 ## [Unreleased]
 
+## 0.5.1 - 2026-12-15
+
+### Added
+
+- Marketplace-/HACS-Aufnahmemetadaten: Manifest-Kategorien, Connectivity und My-Home-Assistant-Link.
+- Katalog- und Brand-Dokumentation für die Aufnahme in den HACS-Default-Katalog.
+- Explizite 256-px-/512-px-Integrations- und Brand-Assets.
+
+### Changed
+
+- README-Aufteilung folgt anderen veröffentlichten Integrationen mit Logo, Highlights, Installation, Entitäten und technischer Dokumentation.
+
+### Fixed
+
+- Marketplace-Metadaten beschreiben Energy/Solar sowie Cloud/MQTT ohne eine Core-Integration vorzutäuschen.
+
 ## 0.5.0 - 2026-12-15
 
 ### Added
@@ -34,7 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 
 ### Verification
 
-- 76 Tests lokal bestanden.
+- 77 Tests lokal bestanden.
 - Rein lesende Live-Probe für PV, MPPT, Temperatur und Ertrag erfolgreich.
 - Ruff, Ruff-Format und MyPy grün.
 - Integrationsicon, HACS-Assets und Hassfest-Metadaten lokal geprüft.

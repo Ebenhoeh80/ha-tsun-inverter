@@ -2,13 +2,15 @@
   "domain": "tsun",
   "name": "TSUN Inverter",
   "after_dependencies": ["mqtt"],
+  "categories": ["energy.solar_batteries"],
   "codeowners": ["@Ebenhoeh80"],
   "config_flow": true,
+  "connectivity": ["cloud", "mqtt"],
   "documentation": "https://github.com/Ebenhoeh80/ha-tsun-inverter",
   "integration_type": "hub",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/Ebenhoeh80/ha-tsun-inverter/issues",
   "loggers": ["custom_components.tsun"],
   "requirements": [],
-  "version": "0.5.0"
+  "version": "0.5.1"
 }

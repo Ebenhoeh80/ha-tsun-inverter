@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 
 ## [Unreleased]
 
+## 0.5.1 - 2026-12-15
+
+### Added
+
+- Marketplace/HACS readiness metadata: manifest categories, connectivity and My Home Assistant link.
+- Catalog and brand documentation for default-repository submission.
+- Explicit 256 px/512 px integration and brand icon assets.
+
+### Changed
+
+- README structure follows other published integrations with logo, highlights, installation, entities and technical documentation.
+
+### Fixed
+
+- Marketplace manifest and repository metadata describe the energy/solar and cloud/MQTT scope without overstating a core integration.
+
 ## 0.5.0 - 2026-12-15
 
 ### Added
@@ -34,7 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 
 ### Verification
 
-- 76 tests passing locally.
+- 77 tests passing locally.
 - Live read-only probe verified PV, MPPT, temperature and generation fields.
 - Ruff, Ruff format and MyPy pass.
 - Integration icon, HACS assets and Hassfest metadata verified locally.

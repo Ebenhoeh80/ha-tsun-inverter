@@ -1,17 +1,36 @@
-# TSUN Inverter – Home Assistant Integration
+<p align="center">
+  <img src="custom_components/tsun/brand/icon@2x.png" alt="TSUN Inverter" width="128">
+</p>
 
-[![Sponsor on GitHub](https://img.shields.io/badge/%E2%9D%A4%20Sponsor%20on%20GitHub-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Ebenhoeh80)
-[![Donate via PayPal](https://img.shields.io/badge/%E2%9D%A4%20Donate-PayPal-00457C.svg?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/pool/9p84qTHCFr?sr=wccr)
-[![Buy Me a Coffee](https://img.shields.io/badge/%E2%98%95%20Buy%20me%20a%20coffee-FFDD00.svg?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/daneben)
+<h1 align="center">TSUN Inverter for Home Assistant</h1>
 
-English · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md)
+<p align="center">
+  <a href="https://github.com/sponsors/Ebenhoeh80"><img src="https://img.shields.io/badge/%E2%9D%A4%20Sponsor%20on%20GitHub-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub"></a>
+  <a href="https://www.paypal.com/pool/9p84qTHCFr?sr=wccr"><img src="https://img.shields.io/badge/%E2%9D%A4%20Donate-PayPal-00457C.svg?style=for-the-badge&logo=paypal&logoColor=white" alt="Donate via PayPal"></a>
+  <a href="https://buymeacoffee.com/daneben"><img src="https://img.shields.io/badge/%E2%98%95%20Buy%20me%20a%20coffee-FFDD00.svg?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
+</p>
 
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=Ebenhoeh80&repository=ha-tsun-inverter&category=integration"><img src="https://my.home-assistant.io/badges/marketplace_repository.svg" alt="Open in Marketplace"></a>
+  <a href="https://hacs.xyz/docs/repositories"><img src="https://img.shields.io/badge/HACS-custom-orange.svg?style=for-the-badge" alt="HACS Custom Repository"></a>
+  <a href="https://github.com/Ebenhoeh80/ha-tsun-inverter/releases"><img src="https://img.shields.io/github/v/release/Ebenhoeh80/ha-tsun-inverter?style=for-the-badge" alt="GitHub Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge" alt="License: MIT"></a>
+</p>
 
-[![HACS Custom Repository](https://img.shields.io/badge/HACS-custom-orange.svg)](https://hacs.xyz/docs/repositories)
+<p align="center"><strong>English · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a></strong></p>
 
 Home Assistant integration for TSUN Gen3/Gen3+ inverters and batteries. It supports the local
 [TSUN Gen3 proxy](https://github.com/s-allius/tsun-gen3-proxy) via MQTT and the read-only TSUN Smart
 cloud API. It exposes native PV, battery and diagnostic entities.
+
+## Highlights
+
+| | |
+|---|---|
+| ☁️ **Cloud login** — Username/password setup and plant discovery | ⚡ **PV and MPPT** — Power, voltage, current and generation values where the cloud provides them |
+| 🔋 **Dynamic battery entities** — Only fields actually delivered by the account are created | 📈 **HACS/Marketplace ready** — Valid manifest, categories, brand assets and release metadata |
+| 🔄 **Reconfigure** — Change the plant or polling interval without recreating the entry | 🛡️ **Read-only** — No unlock, firmware update or configuration write path |
+
 
 ## Prerequisites
 
@@ -27,15 +46,39 @@ cloud API. It exposes native PV, battery and diagnostic entities.
 
 Cloud credentials are not written in plaintext to the integration: the login password is converted to a SHA-256 hash before the HA config entry stores it.
 
-## Installation via HACS
+## Installation via Marketplace or HACS
 
-1. HACS → **Integrations** → menu (⋮) → **Custom repositories**.
-2. Add `https://github.com/Ebenhoeh80/ha-tsun-inverter` with type **Integration**.
-3. Search for "TSUN Inverter", install it and restart Home Assistant.
-4. **Settings → Devices & services → Add integration** → select "TSUN Inverter".
-5. Choose the data source:
-   - **MQTT proxy:** confirm the setup. The existing Home Assistant MQTT integration detects inverters automatically.
-   - **TSUN Smart cloud:** enter the app account credentials, select the plant if needed, and choose a polling interval from 10 to 180 seconds.
+### Home Assistant 2026.11 and newer
+
+Use the built-in Marketplace:
+
+1. Open **Settings → Marketplace**.
+2. Search for "TSUN Inverter".
+3. Open the repository and select **Install**.
+4. Restart Home Assistant if prompted.
+5. Open **Settings → Devices & services → Add integration** and select "TSUN Inverter".
+
+Or open this repository directly:
+
+[![Open in Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Ebenhoeh80&repository=ha-tsun-inverter&category=integration)
+
+If it is not listed in the catalog yet, use **Settings → Marketplace → ⋮ → Custom repositories** and add:
+
+```text
+https://github.com/Ebenhoeh80/ha-tsun-inverter
+```
+
+### Home Assistant 2026.10 and earlier
+
+1. Open HACS → **Integrations**.
+2. Open the menu (⋮) → **Custom repositories**.
+3. Add the repository URL with type **Integration**.
+4. Install "TSUN Inverter" and restart Home Assistant.
+
+After installation, choose the data source:
+
+- **MQTT proxy:** confirm the setup. The existing Home Assistant MQTT integration detects inverters automatically.
+- **TSUN Smart cloud:** enter the app account credentials, select the plant if needed, and choose a polling interval from 10 to 180 seconds.
 
 ## Manual installation
 
@@ -75,6 +118,7 @@ the automatically created MQTT entities in Home Assistant.
 - [Architecture](docs/ARCHITECTURE.md)
 - [German API documentation](docs/API.de.md)
 - [German architecture documentation](docs/ARCHITECTURE.de.md)
+- [Marketplace and HACS catalog readiness](docs/MARKETPLACE.md)
 
 ## Development
 
