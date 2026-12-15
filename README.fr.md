@@ -9,15 +9,22 @@
 
 [![Dépôt personnalisé HACS](https://img.shields.io/badge/HACS-custom-orange.svg)](https://hacs.xyz/docs/repositories)
 
-Intégration Home Assistant pour les onduleurs et batteries TSUN Gen3/Gen3+. Elle lit les mesures du
-[proxy TSUN Gen3](https://github.com/s-allius/tsun-gen3-proxy) via MQTT et les expose sous forme d'entités
-natives Home Assistant.
+Intégration Home Assistant pour les onduleurs et batteries TSUN Gen3/Gen3+. Elle prend en charge le
+[proxy TSUN Gen3](https://github.com/s-allius/tsun-gen3-proxy) local via MQTT ainsi que l'API TSUN Smart en lecture seule.
 
 ## Prérequis
 
+### Source MQTT
 - Home Assistant 2024.11.0 ou version ultérieure (requis pour `ConfigFlowResult` et l'entrée de configuration du coordinateur)
 - L'intégration MQTT de Home Assistant doit être configurée
-- Un proxy TSUN Gen3 en cours d'exécution publiant ses données sur le même broker (topic par défaut `tsun/<node_id>/<group>`)
+- Un proxy TSUN Gen3 publiant ses données sur le même broker
+
+### Source TSUN Smart Cloud
+- Un compte valide de l'application TSUN Smart
+- Une centrale et un onduleur visibles dans ce compte
+- Accès réseau à `pro.talent-monitoring.com`
+
+Le mot de passe n'est pas enregistré en clair : il est transformé en empreinte SHA-256 avant le stockage dans l'entrée de configuration de Home Assistant.
 
 ## Installation via HACS
 
@@ -25,7 +32,9 @@ natives Home Assistant.
 2. Ajoutez `https://github.com/Ebenhoeh80/ha-tsun-inverter` avec le type **Integration**.
 3. Recherchez « TSUN Inverter », installez-le et redémarrez Home Assistant.
 4. **Paramètres → Appareils et services → Ajouter une intégration** → sélectionnez « TSUN Inverter ».
-5. Confirmez la configuration. L'hôte, le port, les identifiants et le node ID ne sont pas nécessaires : la connexion passe par l'intégration MQTT de Home Assistant déjà configurée, et les onduleurs sont détectés automatiquement.
+5. Choisissez la source de données :
+   - **Proxy MQTT** : confirmez la configuration ; l'intégration MQTT existante détecte les onduleurs automatiquement.
+   - **TSUN Smart Cloud** : saisissez les identifiants de l'application, sélectionnez la centrale si nécessaire et choisissez l'intervalle de 5 à 60 minutes.
 
 ## Installation manuelle
 
@@ -36,6 +45,7 @@ Copiez `custom_components/tsun/` dans le répertoire `config/custom_components/`
 | Plateforme | Entité |
 |---|---|
 | Sensor | Puissance nominale, production journalière, production totale |
+| Sensor (cloud) | Puissance PV, production PV jour/mois/an/total, batterie SOC/puissance, énergie restante, consommation maison, puissance réseau |
 | Sensor (diagnostic) | Erreurs logicielles, commandes AT bloquées, compteurs MQTT |
 | Binary sensor | Statut en ligne |
 | Number | Débit des commandes AT |

@@ -1,0 +1,89 @@
+# Architecture
+
+English · [Deutsch](ARCHITECTURE.de.md)
+
+## Goal
+
+The integration provides TSUN inverter data as native Home Assistant entities. It supports a local MQTT
+push source and an optional read-only cloud source. Cloud login is the primary new integration path.
+
+## Repository layout
+
+```text
+custom_components/tsun/
+  cloud.py          # Read-only cloud client and error model
+  config_flow.py    # Source selection, login, station selection and reauth
+  coordinator.py    # MQTT push and cloud polling
+  parser.py         # Topic and entity mapping
+  sensor.py         # Sensor platform
+  binary_sensor.py  # Connectivity platform
+  entity.py         # Shared device and availability model
+  diagnostics.py    # Redacted diagnostics
+  tests/            # Unit and HA test suite
+```
+
+## Data sources
+
+### TSUN Smart cloud
+
+1. The config flow receives the app username and password.
+2. The password is hashed with SHA-256.
+3. `TsunCloudApi.login()` obtains access and optional refresh tokens.
+4. The station list identifies the selected plant.
+5. The coordinator polls current flow and device inventory every 5–60 minutes.
+6. Y-series serial numbers or `deviceType == 15` identify the inverter.
+7. `TsunCoordinator` publishes a normalized node data map.
+
+The password hash is stored in the config entry. Plaintext password and OAuth tokens are not persisted.
+
+### MQTT proxy
+
+The existing source remains available for compatibility:
+
+1. Wait for the Home Assistant MQTT client.
+2. Subscribe to `tsun/#`.
+3. Parse topic and payload groups.
+4. Normalize known values per entity specification.
+5. Update entity listeners as push events arrive.
+
+## Entity model
+
+Cloud values are normalized to stable keys:
+
+- `pv_power`, `pv_today`, `pv_month`, `pv_year`, `pv_total`;
+- `battery_soc`, `battery_power`, `remaining_energy`;
+- `use_power`, `grid_power`;
+- `online`.
+
+Entity specifications in `parser.py` define units, device classes and state classes. Sensor and binary-sensor
+platforms create entities only for discovered or initialized nodes.
+
+## Availability and stale data
+
+Every cloud success updates `last_seen` for the inverter node. `TsunEntity.available` combines coordinator
+success with node freshness. MQTT heartbeats and cloud polls therefore use the same availability contract.
+
+## Security boundaries
+
+- Cloud operations are read-only.
+- No unlock, write or configuration API is implemented.
+- Config-flow credentials are redacted from diagnostics.
+- Unit tests use synthetic identifiers only.
+- Live probes print counts and field presence, never account secrets or serial numbers.
+
+## Failure handling
+
+- Invalid login: ConfigEntry reauthentication or config-flow auth error.
+- Cloud unavailable: coordinator `UpdateFailed` and HA retry behavior.
+- Station missing: setup retry or configuration error.
+- MQTT unavailable: `ConfigEntryNotReady` until the HA MQTT client is ready.
+- 401 cloud response: refresh/relogin followed by one retry.
+
+## Verification layers
+
+- `ruff` lint and format;
+- `mypy` type checking;
+- `pytest-homeassistant` unit and integration tests;
+- live read-only cloud probe;
+- HACS and Hassfest validation in CI;
+- secret/identifier scan before public release.

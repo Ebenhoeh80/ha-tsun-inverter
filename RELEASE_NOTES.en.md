@@ -2,6 +2,38 @@ Deutsche Fassung: [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 # TSUN Inverter - Release Notes
 
+## 0.4.0-rc1 - 2026-12-15
+
+- **Version:** 0.4.0
+- **Prerelease tag:** v0.4.0-rc1
+- **Repository:** https://github.com/Ebenhoeh80/ha-tsun-inverter
+
+### Main changes
+
+- Adds an optional read-only TSUN Smart cloud login source.
+- Adds plant selection, 5–60 minute polling and credential reauthentication.
+- Adds Y-series inverter detection and cloud PV, generation, battery, consumption and grid values.
+- Adds public API and architecture documentation.
+- Keeps the existing MQTT proxy source for backward compatibility; this release does not further improve it.
+
+### Security and scope
+
+- Passwords are converted to SHA-256 before storage; plaintext passwords and OAuth tokens are not persisted.
+- Cloud calls are read-only. No unlock or write endpoint is implemented.
+- Public tests and documentation contain synthetic identifiers only.
+
+### Verification
+
+- Read-only live cloud probe completed on 2026-12-15: login, plant, Y-series device, PV power and generation fields verified.
+- 65 tests passed locally; Ruff, Ruff format and MyPy passed.
+- Full GitHub CI and HACS/Hassfest results are pending for the release commit.
+
+### Installation
+
+1. Add the custom HACS repository if needed.
+2. Install the `v0.4.0-rc1` prerelease.
+3. Choose **TSUN Smart Cloud** in setup and provide app credentials.
+
 ## 0.3.1 - 2026-11-29
 
 - **Version:** 0.3.1

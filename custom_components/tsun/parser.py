@@ -164,6 +164,110 @@ ENTITY_SPECS: tuple[EntitySpec, ...] = (
         "update",
         "Update",
     ),
+    EntitySpec(
+        ("pv_power",),
+        "sensor",
+        "pv_power",
+        "PV-Leistung",
+        unit=UNIT_WATT,
+        device_class=DEVICE_CLASS_POWER,
+        state_class=STATE_CLASS_MEASUREMENT,
+    ),
+    EntitySpec(
+        ("pv_today",),
+        "sensor",
+        "pv_today",
+        "PV-Tagesertrag",
+        unit=UNIT_KILO_WATT_HOUR,
+        device_class=DEVICE_CLASS_ENERGY,
+        state_class=STATE_CLASS_TOTAL_INCREASING,
+    ),
+    EntitySpec(
+        ("pv_month",),
+        "sensor",
+        "pv_month",
+        "PV-Monatsertrag",
+        unit=UNIT_KILO_WATT_HOUR,
+        device_class=DEVICE_CLASS_ENERGY,
+        state_class=STATE_CLASS_TOTAL_INCREASING,
+    ),
+    EntitySpec(
+        ("pv_year",),
+        "sensor",
+        "pv_year",
+        "PV-Jahesertrag",
+        unit=UNIT_KILO_WATT_HOUR,
+        device_class=DEVICE_CLASS_ENERGY,
+        state_class=STATE_CLASS_TOTAL_INCREASING,
+    ),
+    EntitySpec(
+        ("pv_total",),
+        "sensor",
+        "pv_total",
+        "PV-Gesamtertrag",
+        unit=UNIT_KILO_WATT_HOUR,
+        device_class=DEVICE_CLASS_ENERGY,
+        state_class=STATE_CLASS_TOTAL_INCREASING,
+    ),
+    EntitySpec(
+        ("battery_soc",),
+        "sensor",
+        "battery_soc",
+        "Batterieladestand",
+        unit="%",
+        state_class=STATE_CLASS_MEASUREMENT,
+    ),
+    EntitySpec(
+        ("battery_power",),
+        "sensor",
+        "battery_power",
+        "Batterieleistung",
+        unit=UNIT_WATT,
+        device_class=DEVICE_CLASS_POWER,
+        state_class=STATE_CLASS_MEASUREMENT,
+    ),
+    EntitySpec(
+        ("remaining_energy",),
+        "sensor",
+        "remaining_energy",
+        "Verbleibende Batterieenergie",
+        unit=UNIT_KILO_WATT_HOUR,
+        device_class=DEVICE_CLASS_ENERGY,
+        state_class=STATE_CLASS_MEASUREMENT,
+    ),
+    EntitySpec(
+        ("use_power",),
+        "sensor",
+        "use_power",
+        "Hausverbrauch",
+        unit=UNIT_WATT,
+        device_class=DEVICE_CLASS_POWER,
+        state_class=STATE_CLASS_MEASUREMENT,
+    ),
+    EntitySpec(
+        ("grid_power",),
+        "sensor",
+        "grid_power",
+        "Netzleistung",
+        unit=UNIT_WATT,
+        device_class=DEVICE_CLASS_POWER,
+        state_class=STATE_CLASS_MEASUREMENT,
+    ),
+)
+
+CLOUD_SENSOR_SUFFIXES = frozenset(
+    {
+        "pv_power",
+        "pv_today",
+        "pv_month",
+        "pv_year",
+        "pv_total",
+        "battery_soc",
+        "battery_power",
+        "remaining_energy",
+        "use_power",
+        "grid_power",
+    }
 )
 
 _SPEC_BY_KEY: dict[str, EntitySpec] = {
@@ -224,7 +328,7 @@ def extract_values(payload: bytes | bytearray | str) -> dict[str, Any]:
 
     try:
         decoded = json.loads(text)
-    except ValueError, TypeError:
+    except (ValueError, TypeError):
         return {"value": text}
 
     if isinstance(decoded, dict):

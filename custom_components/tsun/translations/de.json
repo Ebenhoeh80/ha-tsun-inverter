@@ -3,12 +3,44 @@
     "step": {
       "user": {
         "title": "TSUN Inverter einrichten",
-        "description": "Die Integration nutzt die bereits eingerichtete MQTT-Integration von Home Assistant. Es sind keine Broker-Zugangsdaten nötig; Wechselrichter erscheinen automatisch, sobald TSUN Inverter Messwerte empfängt."
+        "description": "Wähle die MQTT-Proxy- oder die TSUN-Smart-Cloud-Datenquelle.",
+        "data": { "data_source": "Datenquelle" }
+      },
+      "cloud_credentials": {
+        "title": "Bei TSUN Smart anmelden",
+        "description": "Verwende Benutzername und Passwort des TSUN-Smart-App-Kontos. Das Passwort wird nur als SHA-256-Hash gespeichert.",
+        "data": {
+          "username": "E-Mail oder Benutzername",
+          "password": "Passwort",
+          "scan_interval": "Abfrageintervall (Minuten)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "TSUN-Smart-Anmeldung erneuern",
+        "description": "Gib das aktuelle App-Passwort ein. Die Integration speichert nur einen SHA-256-Hash.",
+        "data": { "password": "Passwort" }
+      },
+      "cloud_station": {
+        "title": "Anlage auswählen",
+        "description": "Wähle die TSUN-Anlage, die deinen Wechselrichter enthält.",
+        "data": { "station_id": "Anlage" }
       }
+    },
+    "error": {
+      "invalid_auth": "Die TSUN-Cloud hat die Anmeldung abgelehnt. Bitte Benutzername und Passwort prüfen.",
+      "cannot_connect": "Die TSUN-Cloud konnte nicht erreicht werden.",
+      "no_stations": "In diesem Konto wurden keine TSUN-Anlagen gefunden.",
+      "cloud_error": "Die TSUN-Cloud hat einen unerwarteten Fehler gemeldet."
     },
     "abort": {
       "already_configured": "TSUN Inverter ist bereits eingerichtet.",
-      "mqtt_unavailable": "Die MQTT-Integration ist nicht verfügbar. Bitte zuerst in Home Assistant einrichten und erneut versuchen."
+      "mqtt_unavailable": "Die MQTT-Integration ist nicht verfügbar. Bitte zuerst in Home Assistant einrichten und erneut versuchen.",
+      "no_stations": "In diesem Konto wurden keine TSUN-Anlagen gefunden.",
+      "invalid_auth": "Die TSUN-Cloud hat die Anmeldung abgelehnt. Bitte Benutzername und Passwort prüfen.",
+      "cannot_connect": "Die TSUN-Cloud konnte nicht erreicht werden.",
+      "cloud_error": "Die TSUN-Cloud hat einen unerwarteten Fehler gemeldet.",
+      "unknown_entry": "Der erneut zu authentifizierende TSUN-Eintrag wurde nicht gefunden.",
+      "reauth_successful": "Die TSUN-Smart-Zugangsdaten wurden erneuert."
     }
   },
   "options": {
@@ -17,10 +49,12 @@
         "title": "TSUN Inverter-Optionen",
         "description": "Laufzeitoptionen der Integration anpassen.",
         "data": {
-          "at_rate_limit": "AT-Befehlsrate (Befehle pro Minute)"
+          "at_rate_limit": "AT-Befehlsrate (Befehle pro Minute)",
+          "scan_interval": "TSUN-Cloud-Abfrageintervall (Minuten)"
         },
         "data_description": {
-          "at_rate_limit": "Begrenzt die Anzahl der AT-Befehle, die der Proxy pro Minute weiterleitet. 0 bedeutet unbegrenzt."
+          "at_rate_limit": "Begrenzt die Anzahl der AT-Befehle, die der Proxy pro Minute weiterleitet. 0 bedeutet unbegrenzt.",
+          "scan_interval": "Wie oft die Integration die TSUN-Smart-Cloud abfragt. Minimum 5 Minuten."
         }
       }
     }
@@ -33,7 +67,17 @@
       "sw_exception": { "name": "Softwarefehler" },
       "at_command_blocked": { "name": "Blockierte AT-Befehle" },
       "mqtt_published": { "name": "MQTT-Nachrichten gesendet" },
-      "mqtt_received": { "name": "MQTT-Nachrichten empfangen" }
+      "mqtt_received": { "name": "MQTT-Nachrichten empfangen" },
+      "pv_power": { "name": "PV-Leistung" },
+      "pv_today": { "name": "PV-Tagesertrag" },
+      "pv_month": { "name": "PV-Monatsertrag" },
+      "pv_year": { "name": "PV-Jahresertrag" },
+      "pv_total": { "name": "PV-Gesamtertrag" },
+      "battery_soc": { "name": "Batterieladestand" },
+      "battery_power": { "name": "Batterieleistung" },
+      "remaining_energy": { "name": "Verbleibende Batterieenergie" },
+      "use_power": { "name": "Hausverbrauchsleistung" },
+      "grid_power": { "name": "Netzleistung" }
     },
     "binary_sensor": {
       "online": { "name": "Online" }

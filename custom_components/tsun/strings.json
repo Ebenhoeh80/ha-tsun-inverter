@@ -3,12 +3,48 @@
     "step": {
       "user": {
         "title": "Set up TSUN Inverter",
-        "description": "The integration uses the MQTT integration already configured in Home Assistant. No broker credentials are needed; inverters appear automatically once TSUN Inverter receives data."
+        "description": "Choose the MQTT proxy or the TSUN Smart cloud as the data source.",
+        "data": {
+          "data_source": "Data source"
+        }
+      },
+      "cloud_credentials": {
+        "title": "Sign in to TSUN Smart",
+        "description": "Use the username and password of the TSUN Smart app account. The password is stored only as a SHA-256 hash.",
+        "data": {
+          "username": "E-mail or username",
+          "password": "Password",
+          "scan_interval": "Polling interval (minutes)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Renew TSUN Smart login",
+        "description": "Enter the current app password. The integration keeps only a SHA-256 hash.",
+        "data": { "password": "Password" }
+      },
+      "cloud_station": {
+        "title": "Choose a plant",
+        "description": "Choose the TSUN station that contains your inverter.",
+        "data": {
+          "station_id": "Plant"
+        }
       }
+    },
+    "error": {
+      "invalid_auth": "TSUN Cloud rejected the login. Check username and password.",
+      "cannot_connect": "The TSUN cloud could not be reached.",
+      "no_stations": "No TSUN plants were found in this account.",
+      "cloud_error": "The TSUN cloud returned an unexpected error."
     },
     "abort": {
       "already_configured": "TSUN Inverter is already set up.",
-      "mqtt_unavailable": "The MQTT integration is not available. Set it up in Home Assistant first, then try again."
+      "mqtt_unavailable": "The MQTT integration is not available. Set it up in Home Assistant first, then try again.",
+      "no_stations": "No TSUN plants were found in this account.",
+      "invalid_auth": "TSUN Cloud rejected the login. Check username and password.",
+      "cannot_connect": "The TSUN cloud could not be reached.",
+      "cloud_error": "The TSUN cloud returned an unexpected error.",
+      "unknown_entry": "The TSUN entry to reauthenticate could not be found.",
+      "reauth_successful": "TSUN Smart credentials were renewed."
     }
   },
   "options": {
@@ -17,10 +53,12 @@
         "title": "TSUN Inverter options",
         "description": "Adjust runtime options of the integration.",
         "data": {
-          "at_rate_limit": "AT command rate (commands per minute)"
+          "at_rate_limit": "AT command rate (commands per minute)",
+          "scan_interval": "TSUN cloud polling interval (minutes)"
         },
         "data_description": {
-          "at_rate_limit": "Limits how many AT commands the proxy forwards per minute. 0 means unlimited."
+          "at_rate_limit": "Limits how many AT commands the proxy forwards per minute. 0 means unlimited.",
+          "scan_interval": "How often the integration polls the TSUN Smart cloud. Minimum 5 minutes."
         }
       }
     }
@@ -33,7 +71,17 @@
       "sw_exception": { "name": "Software error" },
       "at_command_blocked": { "name": "Blocked AT commands" },
       "mqtt_published": { "name": "MQTT messages published" },
-      "mqtt_received": { "name": "MQTT messages received" }
+      "mqtt_received": { "name": "MQTT messages received" },
+      "pv_power": { "name": "PV power" },
+      "pv_today": { "name": "PV generation today" },
+      "pv_month": { "name": "PV generation this month" },
+      "pv_year": { "name": "PV generation this year" },
+      "pv_total": { "name": "PV total generation" },
+      "battery_soc": { "name": "Battery state of charge" },
+      "battery_power": { "name": "Battery power" },
+      "remaining_energy": { "name": "Remaining battery energy" },
+      "use_power": { "name": "House consumption power" },
+      "grid_power": { "name": "Grid power" }
     },
     "binary_sensor": {
       "online": { "name": "Online" }

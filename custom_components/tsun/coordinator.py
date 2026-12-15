@@ -5,16 +5,32 @@ from __future__ import annotations
 import logging
 import time
 from collections.abc import Callable
+from datetime import timedelta
 from typing import Any
 
 from homeassistant.components import mqtt
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.exceptions import (
+    ConfigEntryAuthFailed,
+    ConfigEntryNotReady,
+    HomeAssistantError,
+)
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
+from .cloud import TsunAuthError, TsunCloudApi, TsunCloudError
 from .const import (
+    CONF_DATA_SOURCE,
     CONF_NODE_ID,
+    CONF_PASSWORD_HASH,
+    CONF_SCAN_INTERVAL,
+    CONF_STATION_ID,
+    CONF_STATION_NAME,
+    CONF_USERNAME,
+    DATA_SOURCE_CLOUD,
+    DATA_SOURCE_MQTT,
+    DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     LOGGER,
     MAX_NODES,
@@ -39,27 +55,43 @@ class TsunCoordinator(DataUpdateCoordinator[DataT]):
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         """Initialisiert den Koordinator ohne Polling-Intervall."""
+        source = entry.data.get(CONF_DATA_SOURCE, DATA_SOURCE_MQTT)
+        minutes = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
         super().__init__(
             hass,
             _LOGGER,
             config_entry=entry,
             name=DOMAIN,
-            update_interval=None,
+            update_interval=(
+                timedelta(minutes=minutes) if source == DATA_SOURCE_CLOUD else None
+            ),
         )
+        self.entry: ConfigEntry = entry
         self.entry_id = entry.entry_id
         self.configured_node: str | None = entry.data.get(CONF_NODE_ID)
+        self.source = source
         self._unsubscribe: Callable[[], None] | None = None
+        self._cloud: TsunCloudApi | None = None
+        if source == DATA_SOURCE_CLOUD:
+            self._cloud = TsunCloudApi(
+                async_get_clientsession(hass),
+                str(entry.data.get(CONF_USERNAME) or ""),
+                str(entry.data.get(CONF_PASSWORD_HASH) or ""),
+            )
         self._last_seen: dict[str, float] = {}
         self._last_seen_wall: dict[str, float] = {}
 
     async def async_setup(self) -> None:
-        """Abonniert alle Topics des Proxys über die HA-MQTT-Integration.
+        """Set up the MQTT proxy or TSUN Smart cloud source."""
+        if getattr(self, "source", DATA_SOURCE_MQTT) == DATA_SOURCE_CLOUD:
+            try:
+                await self._cloud_login()
+            except TsunAuthError as err:
+                raise ConfigEntryAuthFailed(str(err)) from err
+            except TsunCloudError as err:
+                raise ConfigEntryNotReady(str(err)) from err
+            return
 
-        Laut Home-Assistant-Vorgabe muss vor dem eigenen Abonnieren auf den
-        MQTT-Client gewartet werden: `dependencies` lädt die MQTT-Integration,
-        garantiert aber nicht, dass deren Config Entry schon verbunden ist.
-        Ohne das Warten gehen beim Neustart die ersten Messwerte verloren.
-        """
         if not await mqtt.async_wait_for_mqtt_client(self.hass):
             raise ConfigEntryNotReady("MQTT-Client nicht verfügbar")
         self._unsubscribe = await mqtt.async_subscribe(
@@ -69,9 +101,89 @@ class TsunCoordinator(DataUpdateCoordinator[DataT]):
         )
         _LOGGER.debug("Abonniert: %s/#", TOPIC_PREFIX)
 
+    async def _cloud_login(self) -> None:
+        """Log in to the TSUN Smart cloud and check that one station is visible."""
+        if self._cloud is None:
+            raise ConfigEntryNotReady("TSUN-Cloud-Client fehlt")
+        await self._cloud.login()
+        stations = await self._cloud.stations()
+        station_id = self.entry.data.get(CONF_STATION_ID)
+        if not stations:
+            raise ConfigEntryNotReady("Keine TSUN-Anlage im Konto gefunden")
+        if station_id is None:
+            station_id = int(stations[0]["id"])
+        if not any(int(station["id"]) == int(station_id) for station in stations):
+            raise ConfigEntryNotReady(
+                "Die konfigurierte TSUN-Anlage ist nicht verfügbar"
+            )
+
     async def _async_update_data(self) -> DataT:
-        """Liefert den aktuellen Datenstand (Push, kein Polling)."""
-        return self.data if self.data is not None else {}
+        """MQTT-Push-Daten oder periodischer TSUN-Smart-Cloud-Abruf."""
+        if getattr(self, "source", DATA_SOURCE_MQTT) != DATA_SOURCE_CLOUD:
+            return self.data if self.data is not None else {}
+        if self._cloud is None:
+            raise UpdateFailed("TSUN-Cloud-Client fehlt")
+
+        station_id = self.entry.data.get(CONF_STATION_ID)
+        try:
+            if station_id is None:
+                stations = await self._cloud.stations()
+                if not stations:
+                    raise UpdateFailed("Keine TSUN-Anlage im Konto gefunden")
+                station_id = int(stations[0]["id"])
+
+            flow = await self._cloud.current_flow(int(station_id))
+            devices = await self._cloud.devices(int(station_id))
+        except TsunAuthError as err:
+            raise ConfigEntryAuthFailed(str(err)) from err
+        except TsunCloudError as err:
+            raise UpdateFailed(str(err)) from err
+
+        inverter_devices = [
+            device
+            for device in devices
+            if str(device.get("deviceSn") or "").startswith("Y")
+            or device.get("deviceType") == 15
+        ]
+        inverter = inverter_devices[0] if inverter_devices else None
+        node_id = (
+            str(inverter["deviceSn"])
+            if inverter and inverter.get("deviceSn")
+            else str(station_id)
+        )
+
+        network_status = flow.get("networkStatus")
+        battery_status = flow.get("batteryStatus")
+        battery_power = flow.get("batteryPower")
+        values: dict[str, Any] = {
+            "station_name": (
+                str(self.entry.data.get(CONF_STATION_NAME) or "") or str(node_id)
+            ),
+            "pv_power": flow.get("generationPower"),
+            "pv_today": flow.get("generationValue"),
+            "pv_month": flow.get("generationValueMonth"),
+            "pv_year": flow.get("generationValueYear"),
+            "pv_total": flow.get("generationUploadTotal"),
+            "battery_soc": flow.get("batterySoc"),
+            "battery_power": battery_power,
+            "battery_status": battery_status,
+            "charge_today": flow.get("chargeValue"),
+            "discharge_today": flow.get("dischargeValue"),
+            "charge_total": flow.get("chargeUploadTotal"),
+            "discharge_total": flow.get("dischargeUploadTotal"),
+            "remaining_energy": flow.get("remainingCapacity"),
+            "use_power": flow.get("usePower"),
+            "grid_power": flow.get("wirePower"),
+            "online": (
+                None if network_status is None else network_status != "ALL_OFFLINE"
+            ),
+        }
+
+        # Unbekannte oder nicht numerische Werte werden nicht als Messwert übernommen.
+        values = {key: value for key, value in values.items() if value is not None}
+        self._last_seen[node_id] = time.monotonic()
+        self._last_seen_wall[node_id] = time.time()
+        return {node_id: values}
 
     @callback
     def new_nodes(self, known: set[str], exclude_proxy: bool = False) -> set[str]:

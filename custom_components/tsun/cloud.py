@@ -1,0 +1,188 @@
+"""Read-only client for the unofficial TSUN Smart cloud API."""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import time
+from datetime import datetime
+from typing import Any
+
+import aiohttp
+
+BASE_URL = "https://pro.talent-monitoring.com"
+CLIENT_ID = "sdl_client"
+USER_AGENT = "ja-solar/20 CFNetwork/3860.700.2 Darwin/25.6.0"
+REQUEST_TIMEOUT = 30
+
+
+class TsunAuthError(Exception):
+    """Login or token refresh was rejected."""
+
+
+class TsunCloudError(Exception):
+    """Any other cloud API or network error."""
+
+    def __init__(self, message: str, *, http_status: int | None = None) -> None:
+        super().__init__(message)
+        self.http_status = http_status
+
+
+def hash_password(password: str) -> str:
+    """Return the SHA-256 digest expected by the TSUN Smart cloud login."""
+    return hashlib.sha256(password.encode()).hexdigest()
+
+
+class TsunCloudApi:
+    """Talk to the cloud API used by the TSUN Smart app."""
+
+    def __init__(
+        self,
+        session: aiohttp.ClientSession,
+        username: str,
+        password_hash: str,
+    ) -> None:
+        self._session = session
+        self._username = username
+        self._password_hash = password_hash
+        self._access: str | None = None
+        self._refresh: str | None = None
+        self._expires = 0.0
+        self._token_lock = asyncio.Lock()
+
+    async def _token_request(self, data: dict[str, Any]) -> None:
+        try:
+            async with self._session.post(
+                f"{BASE_URL}/oauth2-s/oauth/token",
+                data=data,
+                headers={"User-Agent": USER_AGENT},
+                timeout=aiohttp.ClientTimeout(total=REQUEST_TIMEOUT),
+            ) as response:
+                status = response.status
+                body = await response.json(content_type=None)
+        except (TimeoutError, aiohttp.ClientError) as err:
+            raise TsunCloudError("Cannot reach the TSUN cloud") from err
+
+        if not isinstance(body, dict) or "access_token" not in body:
+            if status in (400, 401, 403):
+                raise TsunAuthError("TSUN cloud rejected the login")
+            raise TsunCloudError(
+                f"Unexpected TSUN cloud login response (HTTP {status})",
+                http_status=status,
+            )
+        self._access = body["access_token"]
+        self._refresh = body.get("refresh_token")
+        try:
+            expires_in = int(body.get("expires_in", 3600))
+        except (TypeError, ValueError):
+            expires_in = 3600
+        self._expires = time.time() + expires_in - 300
+
+    async def login(self) -> None:
+        await self._token_request(
+            {
+                "grant_type": "password",
+                "username": self._username,
+                "password": self._password_hash,
+                "client_id": CLIENT_ID,
+                "identity_type": 2,
+                "system": "TSUN",
+            }
+        )
+
+    async def _ensure_token(self) -> None:
+        async with self._token_lock:
+            if self._access and time.time() < self._expires:
+                return
+            if self._refresh:
+                try:
+                    await self._token_request(
+                        {
+                            "grant_type": "refresh_token",
+                            "refresh_token": self._refresh,
+                            "client_id": CLIENT_ID,
+                        }
+                    )
+                    return
+                except (TsunAuthError, TsunCloudError):
+                    self._refresh = None
+            await self.login()
+
+    async def _request(self, method: str, path: str, **kwargs: Any) -> Any:
+        for attempt in (1, 2):
+            await self._ensure_token()
+            access = self._access
+            try:
+                async with self._session.request(
+                    method,
+                    f"{BASE_URL}{path}",
+                    headers={
+                        "Authorization": f"bearer {access}",
+                        "User-Agent": USER_AGENT,
+                    },
+                    timeout=aiohttp.ClientTimeout(total=REQUEST_TIMEOUT),
+                    **kwargs,
+                ) as response:
+                    if response.status == 401 and attempt == 1:
+                        if self._access == access:
+                            self._access = None
+                        continue
+                    if response.status == 401:
+                        raise TsunAuthError("TSUN cloud token was rejected")
+                    if response.status != 200:
+                        raise TsunCloudError(
+                            f"TSUN cloud request failed (HTTP {response.status})",
+                            http_status=response.status,
+                        )
+                    return await response.json(content_type=None)
+            except (TimeoutError, aiohttp.ClientError) as err:
+                raise TsunCloudError(f"Cannot reach the TSUN cloud: {err}") from err
+        raise TsunCloudError("TSUN cloud request failed after retry")
+
+    async def stations(self) -> list[dict[str, Any]]:
+        body = {
+            "region": {
+                "nationId": None,
+                "level1": None,
+                "level2": None,
+                "level3": None,
+                "level4": None,
+                "level5": None,
+            },
+            "returnTag": True,
+            "powerTypeList": None,
+        }
+        result = await self._request(
+            "POST",
+            "/station-s/station/query/list?order.direction=ASC&order.property=name&page=1&size=9999",
+            json=body,
+        )
+        if not isinstance(result, dict):
+            return []
+        return [
+            item["station"]
+            for item in result.get("data", [])
+            if isinstance(item, dict) and "station" in item
+        ]
+
+    async def current_flow(self, station_id: int) -> dict[str, Any]:
+        now = datetime.now()
+        result = await self._request(
+            "GET",
+            f"/station-s/station/statistic/current/flow/{station_id}"
+            f"?year={now.year}&month={now.month}&day={now.day}",
+        )
+        if not isinstance(result, dict):
+            return {}
+        flow = result.get("stationCurrentDto")
+        return flow if isinstance(flow, dict) else {}
+
+    async def devices(self, station_id: int) -> list[dict[str, Any]]:
+        result = await self._request(
+            "GET",
+            f"/station-s/{station_id}/device/common?page=1&size=200",
+        )
+        if not isinstance(result, dict):
+            return []
+        data = result.get("data", [])
+        return [item for item in data if isinstance(item, dict)]

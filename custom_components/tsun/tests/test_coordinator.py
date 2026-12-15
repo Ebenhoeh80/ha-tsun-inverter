@@ -4,12 +4,19 @@ from __future__ import annotations
 
 import asyncio
 import time
-from typing import Any
+from typing import Any, cast
 from unittest.mock import AsyncMock, patch
 
 from homeassistant.exceptions import ConfigEntryNotReady
 
-from custom_components.tsun.tests.helpers import make_coordinator
+from custom_components.tsun.cloud import TsunCloudApi
+from custom_components.tsun.const import (
+    CONF_DATA_SOURCE,
+    CONF_STATION_ID,
+    CONF_STATION_NAME,
+    DATA_SOURCE_CLOUD,
+)
+from custom_components.tsun.tests.helpers import make_coordinator, make_entry
 
 
 class _Message:
@@ -177,3 +184,43 @@ def test_konfigurierter_knoten_hat_vorrang() -> None:
             _message(f"tsun/node{index:02d}/inverter", '{"Rated_Power":800}')
         )
     assert "mein_wechselrichter" in coordinator.new_nodes(set(), exclude_proxy=True)
+
+
+def test_cloud_update_normalisiert_pv_und_geraet() -> None:
+    """Ein Cloud-Poll liefert den Y-Knoten und PV-Leistung als normalisierte Werte."""
+
+    class _Cloud:
+        async def current_flow(self, station_id: int) -> dict[str, Any]:
+            return {
+                "generationPower": 10.9,
+                "generationValue": 0.4,
+                "generationUploadTotal": 123.4,
+                "batterySoc": 80,
+                "networkStatus": "NORMAL",
+            }
+
+        async def devices(self, station_id: int) -> list[dict[str, Any]]:
+            return [{"deviceSn": "YTESTSERIAL001", "deviceType": 15}]
+
+    coordinator = make_coordinator(nodes=())
+    coordinator.source = DATA_SOURCE_CLOUD
+    coordinator.entry = make_entry(
+        data={
+            CONF_DATA_SOURCE: DATA_SOURCE_CLOUD,
+            CONF_STATION_ID: 123456,
+            CONF_STATION_NAME: "Test Plant",
+        }
+    )
+    coordinator._cloud = cast(TsunCloudApi, _Cloud())
+
+    data = asyncio.run(coordinator._async_update_data())
+
+    assert data["YTESTSERIAL001"] == {
+        "station_name": "Test Plant",
+        "pv_power": 10.9,
+        "pv_today": 0.4,
+        "pv_total": 123.4,
+        "battery_soc": 80,
+        "online": True,
+    }
+    assert coordinator.last_seen("YTESTSERIAL001") is not None
