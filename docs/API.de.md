@@ -16,7 +16,9 @@ Der folgende Vertrag wurde am 2026-12-15 rein lesend verifiziert:
 - eine Anlage erkennbar;
 - Y-Serie-Wechselrichter und Datenlogger erkennbar;
 - aktueller Messfluss enthält PV-Leistung und Ertragsfelder;
-- Batteriefelder können vorhanden sein.
+- Batteriefelder können vorhanden sein;
+- der Gerätebildschirm liefert am verifizierten Y-Serie-Wechselrichter Live-MPPT-Felder;
+- Turbo meldet am Live-Konto `NOT_SUPPORT`; es wird kein Turbo-Start oder Schreibpfad verwendet.
 
 Keine echten Kontodaten, Tokens oder Gerätekennungen stehen in diesem Repository.
 
@@ -28,6 +30,8 @@ Keine echten Kontodaten, Tokens oder Gerätekennungen stehen in diesem Repositor
 | Anlagenliste | `POST` | `/station-s/station/query/list?order.direction=ASC&order.property=name&page=1&size=9999` |
 | Aktueller Anlagenfluss | `GET` | `/station-s/station/statistic/current/flow/{stationId}?year=...&month=...&day=...` |
 | Geräteinventar | `GET` | `/station-s/{stationId}/device/common?page=1&size=200` |
+| Echtzeit-Gerätebildschirm | `POST` | `/device-s/device-monitor/current-data` |
+| Turbo-Status (rein lesende Probe) | `GET` | `/station-s/station/{stationId}/refresh/status` |
 
 Basis-URL: `https://pro.talent-monitoring.com`
 
@@ -75,6 +79,17 @@ Der Endpunkt liefert `stationCurrentDto`.
 | `usePower` | `use_power` | W |
 | `wirePower` | `grid_power` | W |
 | `networkStatus` | `online` | boolesch |
+| `DV1` | `pv1_voltage` | V |
+| `DC1` | `pv1_current` | A |
+| `DP1` | `pv1_power` | W |
+| `D_P_G_Pv1` | `pv1_today` | kWh |
+| `C_P_G_Pv1` | `pv1_total` | kWh |
+| `DV2` | `pv2_voltage` | V |
+| `DC2` | `pv2_current` | A |
+| `DP2` | `pv2_power` | W |
+| `D_P_G_Pv2` | `pv2_today` | kWh |
+| `C_P_G_Pv2` | `pv2_total` | kWh |
+| `TEMP_3` | `temperature` | °C |
 
 Zusätzliche API-Felder werden nicht automatisch als Entitäten veröffentlicht.
 
@@ -86,8 +101,8 @@ PV-Datenquelle verwendet.
 
 ## Abfrage und Verfügbarkeit
 
-- Standardintervall: 5 Minuten;
-- erlaubtes Intervall: 5–60 Minuten;
+- Standardintervall: 60 Sekunden;
+- erlaubtes Intervall: 10–180 Sekunden;
 - Anlagen-, Messfluss- und Geräteaufrufe sind read-only;
 - erfolgreiche Abfrage aktualisiert `last_seen`;
 - veraltete Knoten folgen dem vorhandenen Coordinator-Timeout;

@@ -12,13 +12,21 @@
         "data": {
           "username": "E-mail or username",
           "password": "Password",
-          "scan_interval": "Polling interval (minutes)"
+          "scan_interval": "Polling interval (seconds)"
         }
       },
       "reauth_confirm": {
         "title": "Renew TSUN Smart login",
         "description": "Enter the current app password. The integration keeps only a SHA-256 hash.",
         "data": { "password": "Password" }
+      },
+      "reconfigure": {
+        "title": "Reconfigure TSUN Smart",
+        "description": "Choose another plant or change the cloud polling interval.",
+        "data": {
+          "station_id": "Plant",
+          "scan_interval": "Polling interval (seconds)"
+        }
       },
       "cloud_station": {
         "title": "Choose a plant",
@@ -40,7 +48,9 @@
       "cannot_connect": "The TSUN cloud could not be reached.",
       "cloud_error": "The TSUN cloud returned an unexpected error.",
       "unknown_entry": "The TSUN entry to reauthenticate could not be found.",
-      "reauth_successful": "TSUN Smart credentials were renewed."
+      "reauth_successful": "TSUN Smart credentials were renewed.",
+      "reconfigure_successful": "TSUN Smart settings were updated.",
+      "cloud_reconfigure_not_supported": "Reconfiguration is only available for a TSUN Smart cloud entry."
     }
   },
   "options": {
@@ -50,11 +60,11 @@
         "description": "Adjust runtime options of the integration.",
         "data": {
           "at_rate_limit": "AT command rate (commands per minute)",
-          "scan_interval": "TSUN cloud polling interval (minutes)"
+          "scan_interval": "TSUN cloud polling interval (seconds)"
         },
         "data_description": {
           "at_rate_limit": "Limits how many AT commands the proxy forwards per minute. 0 means unlimited.",
-          "scan_interval": "How often the integration polls the TSUN Smart cloud. Minimum 5 minutes."
+          "scan_interval": "How often the integration polls the TSUN Smart cloud. Range 10–180 seconds."
         }
       }
     }
@@ -77,7 +87,24 @@
       "battery_power": { "name": "Battery power" },
       "remaining_energy": { "name": "Remaining battery energy" },
       "use_power": { "name": "House consumption power" },
-      "grid_power": { "name": "Grid power" }
+      "grid_power": { "name": "Grid power" },
+      "pv1_power": { "name": "MPPT 1 power" },
+      "pv1_voltage": { "name": "MPPT 1 voltage" },
+      "pv1_current": { "name": "MPPT 1 current" },
+      "pv1_today": { "name": "MPPT 1 generation today" },
+      "pv1_total": { "name": "MPPT 1 total generation" },
+      "pv2_power": { "name": "MPPT 2 power" },
+      "pv2_voltage": { "name": "MPPT 2 voltage" },
+      "pv2_current": { "name": "MPPT 2 current" },
+      "pv2_today": { "name": "MPPT 2 generation today" },
+      "pv2_total": { "name": "MPPT 2 total generation" },
+      "temperature": { "name": "Temperature" },
+      "output_voltage": { "name": "AC output voltage" },
+      "output_current": { "name": "AC output current" },
+      "firmware": { "name": "Firmware" },
+      "work_mode": { "name": "Work mode" },
+      "output_state": { "name": "Output state" },
+      "logger_signal": { "name": "Logger signal" }
     },
     "binary_sensor": {
       "online": { "name": "Online" }

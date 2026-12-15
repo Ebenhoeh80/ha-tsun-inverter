@@ -31,7 +31,8 @@ custom_components/tsun/
 2. Das Passwort wird mit SHA-256 verarbeitet.
 3. `TsunCloudApi.login()` beschafft Access- und optional Refresh-Tokens.
 4. Die Anlagenliste identifiziert die gewählte Anlage.
-5. Der Koordinator fragt alle 5–60 Minuten Messfluss und Geräteinventar ab.
+5. Der Koordinator fragt alle 10–180 Sekunden Messfluss und Geräteinventar ab.
+6. Verifizierte Y-Serie-Gerätebildschirm-Felder werden nur übernommen, wenn `device-monitor/current-data` sie liefert. Das Logger-Signal wird separat geladen und gecacht.
 6. Y-Seriennummern oder `deviceType == 15` identifizieren den Wechselrichter.
 7. `TsunCoordinator` erstellt eine normalisierte Knotendatenstruktur.
 

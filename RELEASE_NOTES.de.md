@@ -2,6 +2,32 @@
 
 [English](RELEASE_NOTES.md) · [Deutsch](RELEASE_NOTES.de.md)
 
+## 0.5.0 - 2026-12-15
+
+- **Version:** 0.5.0
+- **Repository:** https://github.com/Ebenhoeh80/ha-tsun-inverter
+
+### Hauptänderungen
+
+- Abfrage von 10 bis 180 Sekunden, Standard 60 Sekunden.
+- Reconfigure für Anlage und Abfrageintervall.
+- Live-MPPT-1/2-Leistung, -Spannung, -Strom und Tages-/Gesamtertrag.
+- Dynamische Batterie-, Zähler- und MPPT-Entitäten nach Feldpräsenz.
+- Geräteinventar und Loggerdaten werden zur API-Lastbegrenzung gecacht.
+- Gültige HACS-/Integrationsicons ergänzt.
+
+### Verifikation
+
+- 75 Tests lokal bestanden.
+- Rein lesende Live-Probe für PV, MPPT, Temperatur und Ertrag erfolgreich.
+- Ruff, Format und MyPy grün; GitHub-CI und HACS/Hassfest vor Veröffentlichung erforderlich.
+- Kein Turbo-Start oder Schreibpfad.
+
+### English summary
+
+- Stable cloud release with 10–180-second polling, reconfigure, dynamic entities and live MPPT mappings.
+- 75 local tests, Ruff/format/MyPy green, no read/write Turbo path.
+
 ## 0.4.0-rc1 - 2026-12-15
 
 - **Version:** 0.4.0
@@ -11,7 +37,7 @@
 ### Hauptänderungen
 
 - Optionale rein lesende Anmeldung an der TSUN-Smart-Cloud.
-- Anlagenauswahl, Abfrage alle 5–60 Minuten und Reauthentication.
+- Anlagenauswahl, Abfrage alle 10–180 Sekunden und Reauthentication.
 - Y-Serie-Wechselrichtererkennung sowie Cloud-Sensoren für PV, Ertrag, Batterie, Verbrauch und Netz.
 - Öffentliche API- und Architektur-Dokumentation.
 - Bestehende MQTT-Proxy-Datenquelle bleibt aus Kompatibilitätsgründen erhalten; diese Release-Arbeit optimiert sie nicht.

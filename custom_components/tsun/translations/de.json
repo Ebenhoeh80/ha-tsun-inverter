@@ -12,13 +12,21 @@
         "data": {
           "username": "E-Mail oder Benutzername",
           "password": "Passwort",
-          "scan_interval": "Abfrageintervall (Minuten)"
+          "scan_interval": "Abfrageintervall (Sekunden)"
         }
       },
       "reauth_confirm": {
         "title": "TSUN-Smart-Anmeldung erneuern",
         "description": "Gib das aktuelle App-Passwort ein. Die Integration speichert nur einen SHA-256-Hash.",
         "data": { "password": "Passwort" }
+      },
+      "reconfigure": {
+        "title": "TSUN Smart neu konfigurieren",
+        "description": "Andere Anlage wählen oder das Cloud-Abfrageintervall ändern.",
+        "data": {
+          "station_id": "Anlage",
+          "scan_interval": "Abfrageintervall (Sekunden)"
+        }
       },
       "cloud_station": {
         "title": "Anlage auswählen",
@@ -40,7 +48,9 @@
       "cannot_connect": "Die TSUN-Cloud konnte nicht erreicht werden.",
       "cloud_error": "Die TSUN-Cloud hat einen unerwarteten Fehler gemeldet.",
       "unknown_entry": "Der erneut zu authentifizierende TSUN-Eintrag wurde nicht gefunden.",
-      "reauth_successful": "Die TSUN-Smart-Zugangsdaten wurden erneuert."
+      "reauth_successful": "Die TSUN-Smart-Zugangsdaten wurden erneuert.",
+      "reconfigure_successful": "Die TSUN-Smart-Einstellungen wurden aktualisiert.",
+      "cloud_reconfigure_not_supported": "Die Neukonfiguration ist nur für einen TSUN-Smart-Cloud-Eintrag verfügbar."
     }
   },
   "options": {
@@ -50,11 +60,11 @@
         "description": "Laufzeitoptionen der Integration anpassen.",
         "data": {
           "at_rate_limit": "AT-Befehlsrate (Befehle pro Minute)",
-          "scan_interval": "TSUN-Cloud-Abfrageintervall (Minuten)"
+          "scan_interval": "TSUN-Cloud-Abfrageintervall (Sekunden)"
         },
         "data_description": {
           "at_rate_limit": "Begrenzt die Anzahl der AT-Befehle, die der Proxy pro Minute weiterleitet. 0 bedeutet unbegrenzt.",
-          "scan_interval": "Wie oft die Integration die TSUN-Smart-Cloud abfragt. Minimum 5 Minuten."
+          "scan_interval": "Wie oft die Integration die TSUN-Smart-Cloud abfragt. Bereich 10–180 Sekunden."
         }
       }
     }
@@ -77,7 +87,24 @@
       "battery_power": { "name": "Batterieleistung" },
       "remaining_energy": { "name": "Verbleibende Batterieenergie" },
       "use_power": { "name": "Hausverbrauchsleistung" },
-      "grid_power": { "name": "Netzleistung" }
+      "grid_power": { "name": "Netzleistung" },
+      "pv1_power": { "name": "MPPT 1 Leistung" },
+      "pv1_voltage": { "name": "MPPT 1 Spannung" },
+      "pv1_current": { "name": "MPPT 1 Strom" },
+      "pv1_today": { "name": "MPPT 1 Tagesertrag" },
+      "pv1_total": { "name": "MPPT 1 Gesamtertrag" },
+      "pv2_power": { "name": "MPPT 2 Leistung" },
+      "pv2_voltage": { "name": "MPPT 2 Spannung" },
+      "pv2_current": { "name": "MPPT 2 Strom" },
+      "pv2_today": { "name": "MPPT 2 Tagesertrag" },
+      "pv2_total": { "name": "MPPT 2 Gesamtertrag" },
+      "temperature": { "name": "Temperatur" },
+      "output_voltage": { "name": "AC-Ausgangsspannung" },
+      "output_current": { "name": "AC-Ausgangsstrom" },
+      "firmware": { "name": "Firmware" },
+      "work_mode": { "name": "Arbeitsmodus" },
+      "output_state": { "name": "Ausgangszustand" },
+      "logger_signal": { "name": "Logger-Signal" }
     },
     "binary_sensor": {
       "online": { "name": "Online" }

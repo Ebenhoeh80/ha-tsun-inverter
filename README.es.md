@@ -34,7 +34,7 @@ La contraseña no se guarda en texto plano: se transforma en una huella SHA-256 
 4. **Ajustes → Dispositivos y servicios → Añadir integración** → selecciona «TSUN Inverter».
 5. Elige la fuente de datos:
    - **Proxy MQTT**: confirma la configuración; la integración MQTT existente detecta los inversores automáticamente.
-   - **Nube TSUN Smart**: introduce las credenciales de la aplicación, selecciona la planta si hace falta y elige un intervalo de 5 a 60 minutos.
+   - **Nube TSUN Smart**: introduce las credenciales de la aplicación, selecciona la planta si hace falta y elige un intervalo de 10 a 180 segundos.
 
 ## Instalación manual
 
@@ -45,7 +45,7 @@ Copia `custom_components/tsun/` en el directorio `config/custom_components/` de 
 | Plataforma | Entidad |
 |---|---|
 | Sensor | Potencia nominal, generación diaria, generación total |
-| Sensor (nube) | Potencia PV, producción PV hoy/mes/año/total, batería SOC/potencia, energía restante, consumo doméstico, potencia de red |
+| Sensor (nube) | Potencia PV, producción PV hoy/mes/año/total, MPPT 1/2 potencia/tensión/corriente/generación, temperatura, batería SOC/potencia, energía restante, consumo doméstico, potencia de red |
 | Sensor (diagnóstico) | Errores de software, comandos AT bloqueados, contadores MQTT |
 | Binary sensor | Estado en línea |
 | Number | Frecuencia de comandos AT |

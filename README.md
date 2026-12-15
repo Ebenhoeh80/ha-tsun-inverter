@@ -35,7 +35,7 @@ Cloud credentials are not written in plaintext to the integration: the login pas
 4. **Settings → Devices & services → Add integration** → select "TSUN Inverter".
 5. Choose the data source:
    - **MQTT proxy:** confirm the setup. The existing Home Assistant MQTT integration detects inverters automatically.
-   - **TSUN Smart cloud:** enter the app account credentials, select the plant if needed, and choose a polling interval from 5 to 60 minutes.
+   - **TSUN Smart cloud:** enter the app account credentials, select the plant if needed, and choose a polling interval from 10 to 180 seconds.
 
 ## Manual installation
 
@@ -47,7 +47,7 @@ installation and restart HA.
 | Platform | Entity |
 |---|---|
 | Sensor | Rated power, daily generation, total generation |
-| Sensor (cloud) | PV power, PV today/month/year/total, battery SOC/power, remaining energy, house consumption, grid power |
+| Sensor (cloud) | PV power, PV today/month/year/total, MPPT 1/2 power/voltage/current and generation, temperature, battery SOC/power, remaining energy, house consumption, grid power |
 | Sensor (diagnostic) | Software errors, blocked AT commands, MQTT counters |
 | Binary sensor | Online status |
 | Number | AT command rate |

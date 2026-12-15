@@ -33,7 +33,7 @@ Cloud-Anmeldedaten werden nicht im Klartext gespeichert: Das Passwort wird vor d
 4. **Einstellungen → Geräte & Dienste → Integration hinzufügen** → „TSUN Inverter" auswählen.
 5. Die Datenquelle wählen:
    - **MQTT-Proxy:** Einrichtung bestätigen. Die vorhandene Home-Assistant-MQTT-Integration erkennt Wechselrichter automatisch.
-   - **TSUN-Smart-Cloud:** App-Kontozugang, gegebenenfalls die Anlage und ein Abfrageintervall von 5 bis 60 Minuten auswählen.
+   - **TSUN-Smart-Cloud:** App-Kontozugang, gegebenenfalls die Anlage und ein Abfrageintervall von 10 bis 180 Sekunden auswählen.
 
 ## Manuelle Installation
 
@@ -44,7 +44,7 @@ Cloud-Anmeldedaten werden nicht im Klartext gespeichert: Das Passwort wird vor d
 | Plattform | Entität |
 |---|---|
 | Sensor | Nennleistung, Tageserzeugung, Gesamterzeugung |
-| Sensor (Cloud) | PV-Leistung, PV heute/Monat/Jahr/Gesamt, Batterie-Ladestand/-leistung, Restenergie, Hausverbrauch, Netzleistung |
+| Sensor (Cloud) | PV-Leistung, PV heute/Monat/Jahr/Gesamt, MPPT 1/2 Leistung/Spannung/Strom und Ertrag, Temperatur, Batterie-Ladestand/-leistung, Restenergie, Hausverbrauch, Netzleistung |
 | Sensor (Diagnose) | Softwarefehler, blockierte AT-Befehle, MQTT-Zähler |
 | Binärsensor | Online-Status |
 | Number | AT-Befehlsrate |

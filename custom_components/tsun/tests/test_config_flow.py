@@ -182,6 +182,26 @@ def test_cloud_credentials_erzeugen_entry() -> None:
     assert data[CONF_SCAN_INTERVAL] == 10
 
 
+def test_cloud_scan_interval_validiert_sekundenbereich() -> None:
+    """Das Polling akzeptiert 10 bis 180 Sekunden, keine Minutenwerte."""
+    from custom_components.tsun.const import (
+        MAX_SCAN_INTERVAL,
+        MIN_SCAN_INTERVAL,
+    )
+
+    flow = MagicMock()
+    flow.config_entry = make_entry(
+        data={CONF_DATA_SOURCE: DATA_SOURCE_CLOUD},
+        options={},
+    )
+    asyncio.run(TsunOptionsFlow.async_step_init(flow, None))
+    schema = flow.async_show_form.call_args.kwargs["data_schema"]
+    key = next(k for k in schema.schema if str(k) == CONF_SCAN_INTERVAL)
+    validator = schema.schema[key]
+    assert validator(MIN_SCAN_INTERVAL) == 10
+    assert validator(MAX_SCAN_INTERVAL) == 180
+
+
 def test_reauth_unknown_entry_bricht_ab() -> None:
     """Eine unbekannte Reauth-ID wird nicht still übernommen."""
     flow = MagicMock()
@@ -193,4 +213,18 @@ def test_reauth_unknown_entry_bricht_ab() -> None:
         "reason": "unknown_entry",
     }
     result = asyncio.run(TsunConfigFlow.async_step_reauth_confirm(flow, None))
+    assert result["reason"] == "unknown_entry"
+
+
+def test_reconfigure_unknown_entry_bricht_ab() -> None:
+    """Eine unbekannte Reconfigure-ID wird nicht still übernommen."""
+    flow = MagicMock()
+    flow.context = {"entry_id": "missing"}
+    flow.hass = MagicMock()
+    flow.hass.config_entries.async_get_entry.return_value = None
+    flow.async_abort.return_value = {
+        "type": "abort",
+        "reason": "unknown_entry",
+    }
+    result = asyncio.run(TsunConfigFlow.async_step_reconfigure(flow, None))
     assert result["reason"] == "unknown_entry"

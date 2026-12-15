@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import TsunConfigEntry
+from .const import CONF_DATA_SOURCE, DATA_SOURCE_CLOUD, DATA_SOURCE_MQTT
 from .coordinator import TsunCoordinator
 from .entity import TsunEntity
 from .parser import ENTITY_SPECS, EntitySpec, specs_for_node
@@ -25,13 +26,32 @@ async def async_setup_entry(
     """Erzeugt Binärsensoren für alle bekannten Knoten."""
     coordinator: TsunCoordinator = entry.runtime_data
     specs = [spec for spec in ENTITY_SPECS if spec.platform == "binary_sensor"]
-    known: set[str] = set()
+    source = entry.data.get(CONF_DATA_SOURCE, DATA_SOURCE_MQTT)
+    known_nodes: set[str] = set()
+    known_cloud_entities: set[tuple[str, str]] = set()
 
     def _add_new() -> None:
-        new_nodes = coordinator.new_nodes(known)
+        if source == DATA_SOURCE_CLOUD:
+            entities: list[TsunBinarySensor] = []
+            for node, values in sorted((coordinator.data or {}).items()):
+                for spec in specs:
+                    key = (node, spec.suffix)
+                    if spec.suffix not in values or values[spec.suffix] is None:
+                        continue
+                    if key in known_cloud_entities:
+                        continue
+                    known_cloud_entities.add(key)
+                    entities.append(
+                        TsunBinarySensor(coordinator, entry.entry_id, node, spec)
+                    )
+            if entities:
+                async_add_entities(entities)
+            return
+
+        new_nodes = coordinator.new_nodes(known_nodes)
         if not new_nodes:
             return
-        known.update(new_nodes)
+        known_nodes.update(new_nodes)
         async_add_entities(
             [
                 TsunBinarySensor(coordinator, entry.entry_id, node, spec)

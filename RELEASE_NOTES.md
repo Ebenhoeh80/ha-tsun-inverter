@@ -2,6 +2,40 @@
 
 # TSUN Inverter - Release Notes
 
+## 0.5.0 - 2026-12-15
+
+- **Version:** 0.5.0
+- **Repository:** https://github.com/Ebenhoeh80/ha-tsun-inverter
+
+### Main changes
+
+- Adds polling from 10 to 180 seconds, default 60 seconds.
+- Adds reconfiguration for station and polling interval.
+- Adds live MPPT 1/2 power, voltage, current, today and total generation entities.
+- Creates battery, meter and MPPT entities dynamically from field presence.
+- Caches inventory and logger data for API-load control.
+- Adds valid HACS and local integration PNG icons.
+
+### Verification
+
+- 75 tests passing locally.
+- Live read-only cloud probe verified PV, MPPT, temperature and generation fields.
+- Ruff, Ruff format and MyPy green; GitHub CI and HACS/Hassfest gates are required before publication.
+- No Turbo start or write endpoint is implemented.
+
+<details><summary>Deutsch</summary>
+
+- Abfrage von 10 bis 180 Sekunden, Standard 60 Sekunden.
+- Reconfigure für Anlage und Abfrageintervall.
+- Live-MPPT-1/2-Leistung, -Spannung, -Strom und Tages-/Gesamtertrag.
+- Dynamische Batterie-, Zähler- und MPPT-Entitäten nach Feldpräsenz.
+- Geräteinventar und Loggerdaten werden für geringere API-Last gecacht.
+- Gültige HACS-/Integrationsicons ergänzt.
+- 75 Tests, Ruff, Format und MyPy grün.
+- Kein Turbo-Start oder Schreibpfad.
+
+</details>
+
 ## 0.4.0-rc1 - 2026-12-15
 
 - **Version:** 0.4.0
@@ -11,7 +45,7 @@
 ### Main changes
 
 - Adds an optional read-only TSUN Smart cloud login source.
-- Adds plant selection, 5–60 minute polling and credential reauthentication.
+- Adds plant selection, 10–180 second polling and credential reauthentication.
 - Adds Y-series inverter detection and cloud PV, generation, battery, consumption and grid values.
 - Adds public API and architecture documentation.
 - Keeps the existing MQTT proxy source for backward compatibility; it is not the target of this release.

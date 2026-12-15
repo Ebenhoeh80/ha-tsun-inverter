@@ -18,7 +18,11 @@ from custom_components.tsun.const import (
     CONF_STATION_NAME,
     DATA_SOURCE_CLOUD,
 )
-from custom_components.tsun.coordinator import TsunCoordinator, _cloud_number
+from custom_components.tsun.coordinator import (
+    TsunCoordinator,
+    _cloud_number,
+    _flatten_device_detail,
+)
 from custom_components.tsun.tests.helpers import make_coordinator, make_entry
 
 
@@ -203,7 +207,38 @@ def test_cloud_update_normalisiert_pv_und_geraet() -> None:
             }
 
         async def devices(self, station_id: int) -> list[dict[str, Any]]:
-            return [{"deviceSn": "YTESTSERIAL001", "deviceType": 15}]
+            return [
+                {
+                    "deviceId": 4711,
+                    "deviceSn": "YTESTSERIAL001",
+                    "deviceType": 15,
+                }
+            ]
+
+        async def device_data(self, station_id: int, device_id: int) -> dict[str, Any]:
+            return {
+                "paramCategoryList": [
+                    {
+                        "fieldList": [
+                            {"storageName": "P_r1", "value": "800"},
+                            {"storageName": "DV1", "value": "48.90"},
+                            {"storageName": "DC1", "value": "0.00"},
+                            {"storageName": "DP1", "value": "0.20"},
+                            {"storageName": "D_P_G_Pv1", "value": "0.00"},
+                            {"storageName": "C_P_G_Pv1", "value": "0.00"},
+                            {"storageName": "DV2", "value": "48.90"},
+                            {"storageName": "DC2", "value": "0.00"},
+                            {"storageName": "DP2", "value": "0.00"},
+                            {"storageName": "D_P_G_Pv2", "value": "0.02"},
+                            {"storageName": "C_P_G_Pv2", "value": "0.04"},
+                            {"storageName": "TEMP_3", "value": "14.00"},
+                        ]
+                    }
+                ]
+            }
+
+        async def logger_info(self, device_id: int) -> list[dict[str, Any]]:
+            return []
 
     coordinator = make_coordinator(nodes=())
     coordinator.source = DATA_SOURCE_CLOUD
@@ -224,6 +259,18 @@ def test_cloud_update_normalisiert_pv_und_geraet() -> None:
         "pv_today": 0.4,
         "pv_total": 123.4,
         "battery_soc": 80,
+        "rated_power": 800,
+        "pv1_power": 0.2,
+        "pv1_voltage": 48.9,
+        "pv1_current": 0,
+        "pv1_today": 0,
+        "pv1_total": 0,
+        "pv2_power": 0,
+        "pv2_voltage": 48.9,
+        "pv2_current": 0,
+        "pv2_today": 0.02,
+        "pv2_total": 0.04,
+        "temperature": 14,
         "online": True,
     }
     assert coordinator.last_seen("YTESTSERIAL001") is not None
@@ -237,6 +284,34 @@ def test_cloud_number_accepts_only_scalar_numbers() -> None:
     assert _cloud_number([1, 2]) is None
     assert _cloud_number("n/a") is None
     assert _cloud_number(True) is None
+
+
+def test_flatten_device_detail_maps_verified_mppt_fields() -> None:
+    """Live-verifizierte MPPT-Felder werden ohne Seriennummern geflattet."""
+    raw = {
+        "paramCategoryList": [
+            {
+                "fieldList": [
+                    {"storageName": "DV1", "value": "48.90"},
+                    {"storageName": "DC1", "value": "0.00"},
+                    {"storageName": "DP1", "value": "0.20"},
+                    {"storageName": "D_P_G_Pv1", "value": "0.00"},
+                    {"storageName": "C_P_G_Pv1", "value": "0.00"},
+                    {"storageName": "DV2", "value": "48.90"},
+                    {"storageName": "DC2", "value": "0.00"},
+                    {"storageName": "DP2", "value": "0.00"},
+                    {"storageName": "D_P_G_Pv2", "value": "0.02"},
+                    {"storageName": "C_P_G_Pv2", "value": "0.04"},
+                    {"storageName": "SN1", "value": "TESTSERIAL"},
+                ]
+            }
+        ]
+    }
+    detail = _flatten_device_detail(raw)
+    assert detail["DV1"] == 48.9
+    assert detail["DP1"] == 0.2
+    assert detail["C_P_G_Pv2"] == 0.04
+    assert "SN1" not in detail
 
 
 def test_cloud_scan_interval_fallback_uses_entry_data() -> None:
@@ -253,4 +328,4 @@ def test_cloud_scan_interval_fallback_uses_entry_data() -> None:
         return_value=MagicMock(),
     ):
         coordinator = TsunCoordinator(MagicMock(), entry)
-    assert coordinator.update_interval == timedelta(minutes=10)
+    assert coordinator.update_interval == timedelta(seconds=10)
