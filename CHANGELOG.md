@@ -7,11 +7,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 
-## [Unreleased]
+## 0.5.3 - 2026-12-16
 
-### Added
+### Fixed
 
-- Release asset `tsun.zip` and GitHub download counter for HACS/Marketplace releases.
+- Use `state_class=total` for the remaining-battery-energy sensor, which is not compatible with `measurement` for an energy device class.
+- Pass `serial_number` through the `DeviceInfo` dataclass constructor instead of deprecated dict-like mutation.
+
+### Verification
+
+- Live HAOS evidence on 2026-12-16: v0.5.2 loaded a real Y-series inverter entry, exposed 29 entities and reported PV power `8.5 W` and AC voltage `221.6 V`. The live run identified the two warning classes fixed in this patch. A repeated post-patch HAOS readback is the next live gate.
 
 ## 0.5.2 - 2026-12-16
 

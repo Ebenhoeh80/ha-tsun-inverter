@@ -22,6 +22,14 @@ The following contract was verified read-only on 2026-12-15:
 
 No real account values, tokens or device identifiers are stored in this repository.
 
+### Live HAOS verification on 2026-12-16
+
+- HACS installation and restart of `v0.5.2` loaded the integration with the manifest version `0.5.2`.
+- One real Y-series inverter entry was loaded with 29 associated entities and an online binary sensor.
+- Live readback showed PV power `8.5 W`, AC output voltage `221.6 V` and a loaded, updating entity set.
+- The live account exposed no additional write or unlock behavior; this evidence is read-only.
+- A subsequent patch closes live HAOS warnings for the remaining-battery-energy state class and DeviceInfo serial-number construction.
+
 ## Endpoints
 
 | Operation | Method | Path |
@@ -76,7 +84,7 @@ The integration reads `stationCurrentDto` from the current-flow endpoint.
 | `generationUploadTotal` | `pv_total` | kWh |
 | `batterySoc` | `battery_soc` | % |
 | `batteryPower` | `battery_power` | W |
-| `remainingCapacity` | `remaining_energy` | kWh |
+| `remainingCapacity` | `remaining_energy` | kWh; energy sensor state class `total` |
 | `usePower` | `use_power` | W |
 | `wirePower` | `grid_power` | W |
 | `networkStatus` | `online` | boolean |

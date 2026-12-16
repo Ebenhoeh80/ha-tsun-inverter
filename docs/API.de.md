@@ -22,6 +22,14 @@ Der folgende Vertrag wurde am 2026-12-15 rein lesend verifiziert:
 
 Keine echten Kontodaten, Tokens oder Gerätekennungen stehen in diesem Repository.
 
+### Live-HAOS-Verifikation am 2026-12-16
+
+- HACS-Installation und Neustart von `v0.5.2` luden die Integration mit Manifest-Version `0.5.2`.
+- Ein reales Y-Serie-Gerät war als online geladen, mit 29 zugeordneten Entitäten.
+- Der Live-Readback meldete PV-Leistung `8.5 W` und AC-Ausgangsspannung `221.6 V`.
+- Der Live-Kontoweg blieb rein lesend; kein zusätzlicher Schreib- oder Unlock-Pfad wurde ausgelöst.
+- Eine anschließende Wartung korrigiert die State-Class der Batteriereferenz-Energie und die DeviceInfo-Serialisierung.
+
 ## Endpunkte
 
 | Vorgang | Methode | Pfad |
@@ -75,7 +83,7 @@ Der Endpunkt liefert `stationCurrentDto`.
 | `generationUploadTotal` | `pv_total` | kWh |
 | `batterySoc` | `battery_soc` | % |
 | `batteryPower` | `battery_power` | W |
-| `remainingCapacity` | `remaining_energy` | kWh |
+| `remainingCapacity` | `remaining_energy` | kWh; Energy-Sensor-State-Class `total` |
 | `usePower` | `use_power` | W |
 | `wirePower` | `grid_power` | W |
 | `networkStatus` | `online` | boolesch |

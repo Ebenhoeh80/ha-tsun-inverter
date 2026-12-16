@@ -1,5 +1,25 @@
 # TSUN Inverter – Release-Hinweise
 
+## 0.5.3 - 2026-12-16
+
+- **Version:** 0.5.3
+- **Repository:** https://github.com/Ebenhoeh80/ha-tsun-inverter
+
+### Hauptänderungen
+
+- State-Class der verbleibenden Batterieenergie korrigiert.
+- `serial_number` über das `DeviceInfo`-Dataclass-Feld gesetzt.
+- Regressionstests für beide Warnungen ergänzt.
+
+### Live-HAOS-Gate
+
+- v0.5.2-Nachweis: 29 Entitäten, Wechselrichter online, PV `8.5 W`, AC-Spannung `221.6 V`.
+- Nach dem Patch ist ein wiederholter Live-HAOS-Readback vor Gold-Freigabe erforderlich.
+
+### Verifikation
+
+- 84 Tests, Ruff, Format und MyPy lokal grün; Coverage bleibt 66 Prozent.
+
 [English](RELEASE_NOTES.md) · [Deutsch](RELEASE_NOTES.de.md)
 
 ## 0.5.2 - 2026-12-16

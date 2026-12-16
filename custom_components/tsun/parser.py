@@ -235,7 +235,7 @@ ENTITY_SPECS: tuple[EntitySpec, ...] = (
         "Verbleibende Batterieenergie",
         unit=UNIT_KILO_WATT_HOUR,
         device_class=DEVICE_CLASS_ENERGY,
-        state_class=STATE_CLASS_MEASUREMENT,
+        state_class=STATE_CLASS_TOTAL,
     ),
     EntitySpec(
         ("use_power",),
