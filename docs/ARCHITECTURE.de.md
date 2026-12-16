@@ -101,5 +101,6 @@ Eine reale HAOS-Installation mit HACS `v0.5.2` meldete einen geladenen `tsun`-Co
    `state_class=total`.
 2. `DeviceInfo.serial_number` wurde dict-artig mutiert; der Patch übergibt den Wert als Dataclass-Feld.
 
-Diese Funde zeigen keinen Credential-Leck oder Schreibpfad. Sie bleiben Teil des nächsten Patches und werden nicht als
-behoben ausgegeben, bis ein wiederholter Live-HAOS-Readback erfolgt.
+Der post-patch v0.5.3-Readback am 2026-12-16 behielt 29 Entitäten, meldete PV-Leistung `31,1 W`, AC-Spannung `224,8 V`,
+Wechselrichterstatus `on` und verbleibende Batterieenergie mit `state_class=total`. Eine Post-Patch-Protokollsuche fand
+keine der beiden Warnungen erneut. Diese Funde zeigen keinen Credential-Leck oder Schreibpfad.

@@ -16,7 +16,8 @@ Deutsche Fassung: [RELEASE_NOTES.md](RELEASE_NOTES.md).
 ### Live HAOS gate
 
 - v0.5.2 live evidence: 29 entities, inverter online, PV `8.5 W`, AC voltage `221.6 V`.
-- A repeated post-patch HAOS readback is required before Gold release approval.
+- Post-patch v0.5.3 readback retained 29 entities, PV `31.1 W`, AC voltage `224.8 V`, and inverter state `on`.
+- Neither warning recurred in the post-patch log search.
 
 ### Verification
 

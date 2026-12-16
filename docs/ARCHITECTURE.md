@@ -93,7 +93,7 @@ success with node freshness. MQTT heartbeats and cloud polls therefore use the s
 ## Live HAOS evidence on 2026-12-16
 
 A real HAOS installation using HACS `v0.5.2` returned one loaded `tsun` config entry, an online Y-series inverter,
-29 associated entities, PV power `8.5 W` and AC output voltage `221.6 V`. The live run also identified two P1
+29 associated entities, PV power `8.5 W` and AC output voltage `221.6 V`. The live run identified two P1
 modeling/compatibility warnings:
 
 1. the remaining-battery-energy entity used `measurement` with a `device_class=energy` value, so the patch uses
@@ -101,5 +101,6 @@ modeling/compatibility warnings:
 2. `DeviceInfo.serial_number` used dict-like mutation, so the patch passes `serial_number` as a dataclass field
    instead.
 
-These findings do not indicate a credential leak or write path. They remain part of the next patch and are not
-claimed as fixed until the patched version receives a repeated live HAOS readback.
+Post-patch v0.5.3 readback on 2026-12-16 retained 29 entities, reported PV power `31.1 W`, AC voltage `224.8 V`,
+inverter state `on`, and remaining battery energy with `state_class=total`. A post-patch log search found neither
+warning. These findings do not indicate a credential leak or write path.

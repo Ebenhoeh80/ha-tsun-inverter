@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 
 ### Verification
 
-- Live HAOS evidence on 2026-12-16 identified the warning classes fixed in this patch; a repeated post-patch readback remains the live gate.
+- Live HAOS evidence on 2026-12-16 identified the warning classes fixed in this patch. Post-patch v0.5.3 readback retained 29 entities, reported PV 31.1 W, AC voltage 224.8 V and inverter state on; neither warning recurred.
 
 ## 0.5.2 - 2026-12-16
 
