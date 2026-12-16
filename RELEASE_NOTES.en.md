@@ -2,6 +2,26 @@ Deutsche Fassung: [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 # TSUN Inverter - Release Notes
 
+## 0.5.3 - 2026-12-16
+
+- **Version:** 0.5.3
+- **Repository:** https://github.com/Ebenhoeh80/ha-tsun-inverter
+
+### Main changes
+
+- Corrects remaining-battery-energy state class.
+- Uses the `DeviceInfo` dataclass `serial_number` field.
+- Adds regression tests for both warnings.
+
+### Live HAOS gate
+
+- v0.5.2 live evidence: 29 entities, inverter online, PV `8.5 W`, AC voltage `221.6 V`.
+- A repeated post-patch HAOS readback is required before Gold release approval.
+
+### Verification
+
+- 84 tests, Ruff, Ruff format and MyPy pass locally; coverage remains 66 percent.
+
 ## 0.5.2 - 2026-12-16
 
 - **Version:** 0.5.2

@@ -31,17 +31,16 @@ class TsunEntity(CoordinatorEntity[TsunCoordinator]):
         # Die Unique-ID bleibt unverändert, daher gibt es keine
         # Registry-Migration (A-16, A-32).
         self._attr_translation_key = spec.suffix
+        serial_number = (
+            node_id if node_id.isdigit() or node_id.upper().startswith("Y") else None
+        )
         device_info = DeviceInfo(
             identifiers={(DOMAIN, sanitize(node_id))},
             manufacturer=MANUFACTURER,
             model=MODEL,
             name=f"TSUN {node_id}",
+            serial_number=serial_number,
         )
-        # Im Standard-Setup ist die Knoten-ID die Seriennummer des Wechsel-
-        # richters. Nur rein numerische IDs werden daher als Seriennummer
-        # übernommen; Platzhalter wie `inv_1` bleiben unangetastet (A-15).
-        if node_id.isdigit() or node_id.upper().startswith("Y"):
-            device_info["serial_number"] = node_id
         self._attr_device_info = device_info
 
     @property

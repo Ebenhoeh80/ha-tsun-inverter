@@ -86,5 +86,20 @@ success with node freshness. MQTT heartbeats and cloud polls therefore use the s
 - `mypy` type checking;
 - `pytest-homeassistant` unit and integration tests;
 - live read-only cloud probe;
+- live HAOS readback after HACS/Marketplace installation;
 - HACS and Hassfest validation in CI;
 - secret/identifier scan before public release.
+
+## Live HAOS evidence on 2026-12-16
+
+A real HAOS installation using HACS `v0.5.2` returned one loaded `tsun` config entry, an online Y-series inverter,
+29 associated entities, PV power `8.5 W` and AC output voltage `221.6 V`. The live run also identified two P1
+modeling/compatibility warnings:
+
+1. the remaining-battery-energy entity used `measurement` with a `device_class=energy` value, so the patch uses
+   `state_class=total`;
+2. `DeviceInfo.serial_number` used dict-like mutation, so the patch passes `serial_number` as a dataclass field
+   instead.
+
+These findings do not indicate a credential leak or write path. They remain part of the next patch and are not
+claimed as fixed until the patched version receives a repeated live HAOS readback.

@@ -88,5 +88,18 @@ Verfügbarkeitsvertrag.
 - `mypy`-Typprüfung;
 - `pytest-homeassistant`-Unit- und Integrationstests;
 - rein lesende Live-Cloud-Probe;
+- Live-HAOS-Readback nach HACS-/Marketplace-Installation;
 - HACS- und Hassfest-Prüfung in CI;
 - Secret-/Kennungsprüfung vor öffentlicher Veröffentlichung.
+
+## Live-HAOS-Nachweis am 2026-12-16
+
+Eine reale HAOS-Installation mit HACS `v0.5.2` meldete einen geladenen `tsun`-Config-Entry, einen online Y-Serie-Wechselrichter,
+29 zugehörige Entitäten, PV-Leistung `8.5 W` und AC-Ausgangsspannung `221.6 V`. Der Live-Lauf fand zwei P1-Warnungen:
+
+1. Die verbleibende Batterieenergie verwendete `state_class=measurement` bei `device_class=energy`; der Patch verwendet
+   `state_class=total`.
+2. `DeviceInfo.serial_number` wurde dict-artig mutiert; der Patch übergibt den Wert als Dataclass-Feld.
+
+Diese Funde zeigen keinen Credential-Leck oder Schreibpfad. Sie bleiben Teil des nächsten Patches und werden nicht als
+behoben ausgegeben, bis ein wiederholter Live-HAOS-Readback erfolgt.

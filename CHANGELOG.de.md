@@ -7,11 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 
 [English](CHANGELOG.md) · [Deutsch](CHANGELOG.de.md)
 
-## [Unreleased]
+## 0.5.3 - 2026-12-16
 
-### Added
+### Fixed
 
-- Release-Asset `tsun.zip` und GitHub-Download-Zähler für HACS-/Marketplace-Releases.
+- Für die verbleibende Batterieenergie wird `state_class=total` statt einer mit `device_class=energy` inkompatiblen Mess-State-Class verwendet.
+- `serial_number` wird als `DeviceInfo`-Dataclass-Feld übergeben statt über veraltete dict-artige Mutation.
+
+### Verification
+
+- Live-HAOS-Nachweis am 2026-12-16: v0.5.2 lud einen realen Y-Serie-Wechselrichter-Entry, 29 Entitäten sowie PV-Leistung `8.5 W` und AC-Spannung `221.6 V`. Der Live-Lauf fand die beiden hier korrigierten Warnklassen. Ein wiederholter Live-HAOS-Readback nach dem Patch bleibt der nächste Live-Gate.
 
 ## 0.5.2 - 2026-12-16
 

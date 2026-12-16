@@ -2,6 +2,35 @@
 
 # TSUN Inverter - Release Notes
 
+## 0.5.3 - 2026-12-16
+
+- **Version:** 0.5.3
+- **Repository:** https://github.com/Ebenhoeh80/ha-tsun-inverter
+
+### Main changes
+
+- Fixes the remaining-battery-energy state class for Home Assistant energy sensors.
+- Replaces deprecated dict-like `serial_number` mutation with the `DeviceInfo` dataclass field.
+- Adds regression tests for state class and serial-number handling.
+
+### Live HAOS gate
+
+- v0.5.2 live evidence: 29 entities, inverter online, PV `8.5 W`, AC voltage `221.6 V`.
+- The live run identified the two warning classes corrected here.
+- A repeated post-patch HAOS readback is required before Gold release approval.
+
+### Verification
+
+- 84 tests, Ruff, Ruff format and MyPy pass locally; coverage remains 66 percent.
+
+<details><summary>Deutsch</summary>
+
+- State-Class für verbleibende Batterieenergie korrigiert.
+- Deprecated `serial_number`-Mutation durch Dataclass-Feld ersetzt.
+- Live-HAOS-Patchgate mit wiederholtem Readback offen.
+
+</details>
+
 ## 0.5.2 - 2026-12-16
 
 - **Version:** 0.5.2

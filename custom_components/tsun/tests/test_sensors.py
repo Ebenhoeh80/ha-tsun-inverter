@@ -1,5 +1,7 @@
 """Tests für die Entitätszuordnung der TSUN-Integration (ohne HA-Laufzeit)."""
 
+from homeassistant.helpers.device_registry import DeviceInfo
+
 from custom_components.tsun.parser import (
     CLOUD_SENSOR_SUFFIXES,
     ENTITY_SPECS,
@@ -8,6 +10,8 @@ from custom_components.tsun.parser import (
     spec_for_key,
     unique_id,
 )
+from custom_components.tsun.sensor import TsunSensor
+from custom_components.tsun.tests.helpers import make_coordinator
 
 
 def test_entity_specs_decken_alle_proxy_werte_ab():
@@ -99,6 +103,33 @@ def test_uebersetzungen_und_icons_sind_vollständig() -> None:
         )
         for spec in ENTITY_SPECS:
             assert spec.suffix in data["entity"][spec.platform], spec.suffix
+
+
+def test_remaining_energy_uses_valid_energy_state_class() -> None:
+    """Remaining battery energy must not use HA's measurement state class."""
+    spec = spec_for_key("remaining_energy")
+    assert spec is not None
+    assert spec.state_class == "total"
+
+
+def test_device_info_serial_number_uses_dataclass_field() -> None:
+    """Serial-number metadata is passed through DeviceInfo constructor fields."""
+    coordinator = make_coordinator()
+    spec = spec_for_key("pv_power")
+    assert spec is not None
+    sensor = TsunSensor(coordinator, "entry1", "Y001994E0210012F", spec)
+    assert isinstance(sensor._attr_device_info, DeviceInfo)
+    assert sensor._attr_device_info.serial_number == "Y001994E0210012F"
+
+
+def test_device_info_placeholder_serial_number_is_ignored() -> None:
+    """Placeholder node IDs must not become device serial numbers."""
+    coordinator = make_coordinator()
+    spec = spec_for_key("pv_power")
+    assert spec is not None
+    sensor = TsunSensor(coordinator, "entry1", "inv_1", spec)
+    assert isinstance(sensor._attr_device_info, DeviceInfo)
+    assert sensor._attr_device_info.serial_number is None
 
 
 def test_cloud_mppt_specs_are_defined() -> None:
