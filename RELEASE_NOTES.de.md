@@ -14,7 +14,8 @@
 ### Live-HAOS-Gate
 
 - v0.5.2-Nachweis: 29 Entitäten, Wechselrichter online, PV `8.5 W`, AC-Spannung `221.6 V`.
-- Nach dem Patch ist ein wiederholter Live-HAOS-Readback vor Gold-Freigabe erforderlich.
+- Post-Patch-v0.5.3-Readback behielt 29 Entitäten, PV `31,1 W`, AC-Spannung `224,8 V` und Wechselrichterstatus `on`.
+- Keine der beiden Warnungen trat in der Post-Patch-Protokollsuche erneut auf.
 
 ### Verifikation
 

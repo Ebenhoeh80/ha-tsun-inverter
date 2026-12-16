@@ -24,11 +24,11 @@ Keine echten Kontodaten, Tokens oder Gerätekennungen stehen in diesem Repositor
 
 ### Live-HAOS-Verifikation am 2026-12-16
 
-- HACS-Installation und Neustart von `v0.5.2` luden die Integration mit Manifest-Version `0.5.2`.
-- Ein reales Y-Serie-Gerät war als online geladen, mit 29 zugeordneten Entitäten.
-- Der Live-Readback meldete PV-Leistung `8.5 W` und AC-Ausgangsspannung `221.6 V`.
+- HACS-Installation und Neustart von `v0.5.2` luden die Integration mit Manifest-Version `v0.5.2` und 29 zugeordneten Entitäten.
+- Der post-patch `v0.5.3`-Readback lud das Y-Serie-Gerät erneut, behielt 29 Entitäten und meldete PV-Leistung `31,1 W`, AC-Ausgangsspannung `224,8 V` und Wechselrichterstatus `on`.
+- Verbleibende Batterieenergie wird live mit `state_class=total` und kWh-Einheit gelesen.
+- Die Post-Patch-Protokollsuche fand weder die State-Class-Warnung noch die `DeviceInfo.serial_number`-Mutationswarnung erneut.
 - Der Live-Kontoweg blieb rein lesend; kein zusätzlicher Schreib- oder Unlock-Pfad wurde ausgelöst.
-- Eine anschließende Wartung korrigiert die State-Class der Batteriereferenz-Energie und die DeviceInfo-Serialisierung.
 
 ## Endpunkte
 

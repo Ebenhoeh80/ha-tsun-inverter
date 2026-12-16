@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 
 ### Verification
 
-- Live-HAOS-Nachweis am 2026-12-16: v0.5.2 lud einen realen Y-Serie-Wechselrichter-Entry, 29 Entitäten sowie PV-Leistung `8.5 W` und AC-Spannung `221.6 V`. Der Live-Lauf fand die beiden hier korrigierten Warnklassen. Ein wiederholter Live-HAOS-Readback nach dem Patch bleibt der nächste Live-Gate.
+- Live-HAOS-Nachweis am 2026-12-16: v0.5.2 löste zwei Warnklassen aus. Der post-patch 0.5.3-Readback lud einen realen Y-Serie-Wechselrichter-Entry, behielt 29 Entitäten, meldete PV-Leistung `31,1 W`, AC-Spannung `224,8 V` und Wechselrichterstatus `on`. Verbleibende Batterieenergie meldet jetzt `state_class=total`; weder die State-Class-Warnung noch die `DeviceInfo.serial_number`-Mutationswarnung trat in der Post-Patch-Protokollsuche erneut auf.
 
 ## 0.5.2 - 2026-12-16
 

@@ -16,8 +16,8 @@
 ### Live HAOS gate
 
 - v0.5.2 live evidence: 29 entities, inverter online, PV `8.5 W`, AC voltage `221.6 V`.
-- The live run identified the two warning classes corrected here.
-- A repeated post-patch HAOS readback is required before Gold release approval.
+- Post-patch v0.5.3 readback: 29 entities retained, PV `31.1 W`, AC voltage `224.8 V`, inverter `on`.
+- Remaining battery energy now reports `state_class=total`; neither warning recurred in the post-patch log search.
 
 ### Verification
 
@@ -27,7 +27,7 @@
 
 - State-Class für verbleibende Batterieenergie korrigiert.
 - Deprecated `serial_number`-Mutation durch Dataclass-Feld ersetzt.
-- Live-HAOS-Patchgate mit wiederholtem Readback offen.
+- Live-HAOS-Patchgate mit Post-Patch-Readback bestätigt; keine erneuten Warnungen.
 
 </details>
 

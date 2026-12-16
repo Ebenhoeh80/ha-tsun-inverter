@@ -24,11 +24,11 @@ No real account values, tokens or device identifiers are stored in this reposito
 
 ### Live HAOS verification on 2026-12-16
 
-- HACS installation and restart of `v0.5.2` loaded the integration with the manifest version `0.5.2`.
-- One real Y-series inverter entry was loaded with 29 associated entities and an online binary sensor.
-- Live readback showed PV power `8.5 W`, AC output voltage `221.6 V` and a loaded, updating entity set.
-- The live account exposed no additional write or unlock behavior; this evidence is read-only.
-- A subsequent patch closes live HAOS warnings for the remaining-battery-energy state class and DeviceInfo serial-number construction.
+- HACS installation and restart of `v0.5.2` loaded the integration with the manifest version `v0.5.2` and exposed 29 associated entities.
+- The post-patch `v0.5.3` live readback loaded the Y-series entry, retained 29 entities and reported PV power `31.1 W`, AC output voltage `224.8 V` and inverter state `on`.
+- Remaining battery energy is live-read as `state_class=total` with kWh units.
+- Post-patch log search found no renewed remaining-battery-energy state-class warning and no renewed `DeviceInfo.serial_number` dict-mutation warning.
+- The live account exposed no write or unlock behavior; this evidence remains read-only.
 
 ## Endpoints
 

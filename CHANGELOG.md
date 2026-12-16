@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 
 ### Verification
 
-- Live HAOS evidence on 2026-12-16: v0.5.2 loaded a real Y-series inverter entry, exposed 29 entities and reported PV power `8.5 W` and AC voltage `221.6 V`. The live run identified the two warning classes fixed in this patch. A repeated post-patch HAOS readback is the next live gate.
+- Live HAOS evidence on 2026-12-16: v0.5.2 exposed two warning classes. The v0.5.3 post-patch readback loaded a real Y-series inverter entry, retained 29 entities, reported PV power `31.1 W`, AC voltage `224.8 V` and inverter state `on`. Remaining battery energy now reports `state_class=total`; neither the remaining-energy warning nor the `DeviceInfo.serial_number` dict-mutation warning recurred in the post-patch log search.
 
 ## 0.5.2 - 2026-12-16
 
