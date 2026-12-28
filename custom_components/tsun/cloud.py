@@ -35,9 +35,10 @@ def hash_password(password: str) -> str:
     credential strengthening. The plaintext password is never persisted.
     """
     encoded_password = password.encode()
-    # lgtm[py/weak-sensitive-data-hashing]
     # CodeQL flags this as password hashing, but SHA-256 is an external TSUN
     # app-protocol field required by the vendor login endpoint, not credential storage.
+    # lgtm[py/weak-sensitive-data-hashing]
+    # codeql[py/weak-sensitive-data-hashing]
     return hashlib.sha256(encoded_password).hexdigest()
 
 

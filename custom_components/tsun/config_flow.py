@@ -87,6 +87,7 @@ class TsunConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[
             username = str(user_input[CONF_USERNAME]).strip()
             password = str(user_input[CONF_PASSWORD])
             # lgtm[py/weak-sensitive-data-hashing]
+            # codeql[py/weak-sensitive-data-hashing]
             pw_hash = hash_password(password)
             api = TsunCloudApi(async_get_clientsession(self.hass), username, pw_hash)
             try:
@@ -163,6 +164,7 @@ class TsunConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[
         if user_input is not None:
             username = str(entry.data.get(CONF_USERNAME) or "").strip()
             # lgtm[py/weak-sensitive-data-hashing]
+            # codeql[py/weak-sensitive-data-hashing]
             pw_hash = hash_password(str(user_input[CONF_PASSWORD]))
             api = TsunCloudApi(
                 async_get_clientsession(self.hass),
