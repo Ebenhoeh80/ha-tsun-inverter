@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 ## Unreleased
 
 - Behebbares Home-Assistant-Reparatur-Issue für abgelehnte TSUN-Smart-Cloud-Zugangsdaten und dokumentierten Reauth-/Entfernungs-Lebenszyklus ergänzt.
-- CodeQL-Protokollausnahme für den vom Anbieter geforderten SHA-256-Anmeldedigest ergänzt; nicht für Passwortspeicherung oder Credential-Härtung verwendet.
+- CodeQL-Protokollausnahme für den vom Anbieter geforderten SHA-256-Anmeldedigest ergänzt; nicht für Passwortspeicherung oder Credential-Härtung verwendet. Der frühere CodeQL-Befund wurde am 28.12.2026 nach Quell-/Datenflussprüfung als False Positive geschlossen.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
