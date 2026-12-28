@@ -69,6 +69,22 @@
       }
     }
   },
+  "issues": {
+    "reauth_required": {
+      "title": "TSUN-Cloud-Anmeldung erforderlich",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "TSUN-Cloud-Anmeldung erneuern",
+            "description": "Mit Absenden fortfahren. Danach wirst du nach dem aktuellen App-Passwort gefragt."
+          }
+        },
+        "abort": {
+          "entry_missing": "Der TSUN-Eintrag existiert nicht mehr. Diese Reparatur wurde entfernt."
+        }
+      }
+    }
+  },
   "entity": {
     "sensor": {
       "rated_power": { "name": "Nennleistung" },

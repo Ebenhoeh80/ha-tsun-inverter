@@ -76,8 +76,8 @@ rules:
   icon-translations: done
   reconfiguration-flow: done
   repair-issues:
-    status: todo
-    comment: Credential reauthentication is handled by ConfigEntryAuthFailed; an independent repair issue still needs review.
+    status: done
+    comment: A fixable reauth_required issue is created after cloud authentication rejection and removed after successful setup or entry removal.
   stale-devices: done
 
   # Platinum

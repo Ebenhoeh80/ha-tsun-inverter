@@ -73,6 +73,22 @@
       }
     }
   },
+  "issues": {
+    "reauth_required": {
+      "title": "TSUN cloud sign-in required",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Renew TSUN cloud sign-in",
+            "description": "Submit to continue. You will then be asked for the current app password."
+          }
+        },
+        "abort": {
+          "entry_missing": "The TSUN entry no longer exists. This repair has been removed."
+        }
+      }
+    }
+  },
   "entity": {
     "sensor": {
       "rated_power": { "name": "Rated power" },

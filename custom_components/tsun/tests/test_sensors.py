@@ -132,6 +132,17 @@ def test_device_info_placeholder_serial_number_is_ignored() -> None:
     assert sensor._attr_device_info.serial_number is None
 
 
+def test_repair_translation_is_present_in_all_languages() -> None:
+    """The reauth repair key is present in strings and every shipped language."""
+    import json
+    from pathlib import Path
+
+    base = Path(__file__).resolve().parents[1]
+    for filename in ("strings.json", "translations/en.json", "translations/de.json"):
+        data = json.loads((base / filename).read_text(encoding="utf-8"))
+        assert "reauth_required" in data["issues"]
+
+
 def test_cloud_mppt_specs_are_defined() -> None:
     """Both live MPPT channels have voltage, current and generation entities."""
     for suffix in (

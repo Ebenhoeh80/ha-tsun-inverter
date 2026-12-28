@@ -47,6 +47,7 @@ from .parser import (
     parse_topic,
     spec_for_key,
 )
+from .repairs import async_create_reauth_issue
 
 _LOGGER = logging.getLogger(LOGGER)
 
@@ -152,6 +153,7 @@ class TsunCoordinator(DataUpdateCoordinator[DataT]):
             try:
                 await self._cloud_login()
             except TsunAuthError as err:
+                async_create_reauth_issue(self.hass, self.entry)
                 raise ConfigEntryAuthFailed(str(err)) from err
             except TsunCloudError as err:
                 raise ConfigEntryNotReady(str(err)) from err
@@ -206,6 +208,7 @@ class TsunCoordinator(DataUpdateCoordinator[DataT]):
                 self._devices_cache_at = now_mono
             devices = self._devices_cache
         except TsunAuthError as err:
+            async_create_reauth_issue(self.hass, self.entry)
             raise ConfigEntryAuthFailed(str(err)) from err
         except TsunCloudError as err:
             raise UpdateFailed(str(err)) from err

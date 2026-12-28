@@ -21,6 +21,7 @@ from .const import (
 )
 from .coordinator import TsunCoordinator
 from .parser import discovered_nodes, sanitize
+from .repairs import async_delete_reauth_issue
 
 _LOGGER = logging.getLogger(LOGGER)
 
@@ -52,6 +53,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: TsunConfigEntry) -> bool
     coordinator = TsunCoordinator(hass, entry)
     await coordinator.async_setup()
     await coordinator.async_config_entry_first_refresh()
+    async_delete_reauth_issue(hass, entry)
 
     # HA-Empfehlung: Laufzeitdaten am Entry, nicht in hass.data (A-11).
     entry.runtime_data = coordinator
@@ -79,6 +81,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: TsunConfigEntry) -> boo
     if unloaded:
         await entry.runtime_data.async_unload()
     return unloaded
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: TsunConfigEntry) -> None:
+    """Remove integration-specific repair state when the entry is deleted."""
+    async_delete_reauth_issue(hass, entry)
 
 
 async def async_remove_config_entry_device(

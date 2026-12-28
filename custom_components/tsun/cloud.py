@@ -35,7 +35,10 @@ def hash_password(password: str) -> str:
     credential strengthening. The plaintext password is never persisted.
     """
     encoded_password = password.encode()
-    return hashlib.sha256(encoded_password).hexdigest()  # lgtm
+    # lgtm[py/weak-sensitive-data-hashing]
+    # CodeQL flags this as password hashing, but SHA-256 is an external TSUN
+    # app-protocol field required by the vendor login endpoint, not credential storage.
+    return hashlib.sha256(encoded_password).hexdigest()
 
 
 class TsunCloudApi:
