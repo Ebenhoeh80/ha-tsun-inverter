@@ -15,7 +15,6 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import (
     ConfigEntryAuthFailed,
     ConfigEntryNotReady,
-    HomeAssistantError,
 )
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -427,24 +426,3 @@ class TsunCoordinator(DataUpdateCoordinator[DataT]):
         if self._unsubscribe is not None:
             self._unsubscribe()
             self._unsubscribe = None
-
-    async def async_send_command(self, node_id: str, topic: str, value: str) -> bool:
-        """Veröffentlicht einen Befehl für einen Knoten.
-
-        QoS 0 und ``retain=False`` sind für Telemetrie-/Steuerbefehle korrekt.
-        Bei einem Publish-Fehler wird der Aufrufer informiert, statt den Wert
-        optimistisch in der UI zu setzen (A-23).
-        """
-        try:
-            await mqtt.async_publish(
-                self.hass,
-                f"{TOPIC_PREFIX}/{node_id}/{topic}",
-                value,
-                retain=False,
-            )
-        except (HomeAssistantError, ValueError) as err:
-            _LOGGER.error(
-                "Befehl %s/%s konnte nicht gesendet werden: %s", node_id, topic, err
-            )
-            return False
-        return True

@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 from unittest.mock import AsyncMock, MagicMock, patch
+
+from homeassistant.helpers.selector import TextSelectorType
 
 from custom_components.tsun.config_flow import TsunConfigFlow, TsunOptionsFlow
 from custom_components.tsun.const import (
-    CONF_AT_RATE_LIMIT,
     CONF_DATA_SOURCE,
     CONF_LATEST_VERSION,
     CONF_PASSWORD,
@@ -104,31 +106,24 @@ def test_bestaetigung_erstellt_entry_mit_mqtt() -> None:
     )
 
 
-def test_optionen_schreiben_kein_latest_version() -> None:
-    """Der Options-Flow darf den Release-Check nicht dauerhaft deaktivieren."""
+def test_password_fields_use_password_selector() -> None:
+    """Login and reauthentication both configure a password selector."""
+    from custom_components.tsun.config_flow import PASSWORD_SELECTOR
+
+    assert PASSWORD_SELECTOR.config["type"] == TextSelectorType.PASSWORD
+    source = inspect.getsource(TsunConfigFlow)
+    assert source.count("vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR") >= 2
+
+
+def test_mqtt_options_enthalten_kein_at_control() -> None:
+    """Nicht bestätigte AT-Steueroptionen werden nicht angeboten."""
     flow = MagicMock()
     flow.config_entry = make_entry(options={CONF_LATEST_VERSION: "0.2.4"})
     asyncio.run(TsunOptionsFlow.async_step_init(flow, None))
     schema = flow.async_show_form.call_args.kwargs["data_schema"]
     keys = {str(key) for key in schema.schema}
-    assert CONF_AT_RATE_LIMIT in keys
+    assert "at_rate_limit" not in keys
     assert CONF_LATEST_VERSION not in keys
-
-
-def test_optionen_validieren_bereich() -> None:
-    """Der AT-Wert wird in eine Zahl umgewandelt und auf 0..100 begrenzt."""
-    flow = MagicMock()
-    flow.config_entry = make_entry(options={})
-    asyncio.run(TsunOptionsFlow.async_step_init(flow, None))
-    schema = flow.async_show_form.call_args.kwargs["data_schema"]
-    key = next(k for k in schema.schema if str(k) == CONF_AT_RATE_LIMIT)
-    assert schema.schema[key]("30") == 30
-    try:
-        schema.schema[key](101)
-    except Exception:
-        pass
-    else:
-        raise AssertionError("Werte > 100 müssen abgelehnt werden")
 
 
 def test_cloud_options_enthalten_nur_polling() -> None:
@@ -142,7 +137,7 @@ def test_cloud_options_enthalten_nur_polling() -> None:
     schema = flow.async_show_form.call_args.kwargs["data_schema"]
     keys = {str(key) for key in schema.schema}
     assert CONF_SCAN_INTERVAL in keys
-    assert CONF_AT_RATE_LIMIT not in keys
+    assert "at_rate_limit" not in keys
 
 
 def test_cloud_credentials_erzeugen_entry() -> None:

@@ -39,12 +39,6 @@
     "binary_sensor": {
       "online": { "default": "mdi:check-network" }
     },
-    "number": {
-      "at_rate_limit": { "default": "mdi:speedometer" }
-    },
-    "select": {
-      "acl_mode": { "default": "mdi:shield-key" }
-    },
     "update": {
       "update": { "default": "mdi:update" }
     }

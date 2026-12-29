@@ -126,38 +126,6 @@ def test_setup_abonniert_erst_nach_mqtt_client() -> None:
     assert coordinator._unsubscribe is unsubscribe
 
 
-def test_befehl_wird_nicht_retainiert() -> None:
-    """Steuer-Kommandos dürfen nicht im Broker hängen bleiben."""
-    coordinator = make_coordinator()
-    with patch(
-        "custom_components.tsun.coordinator.mqtt.async_publish",
-        new=AsyncMock(),
-    ) as publish:
-        sent = asyncio.run(
-            coordinator.async_send_command("inv1", "set_at_rate_limit", "30")
-        )
-    assert sent is True
-    publish.assert_awaited_once()
-    assert publish.await_args is not None
-    assert publish.await_args.args[1] == "tsun/inv1/set_at_rate_limit"
-    assert publish.await_args.kwargs["retain"] is False
-
-
-def test_publish_fehler_wird_gemeldet() -> None:
-    """Ein Publish-Fehler darf nicht als Erfolg an die UI gemeldet werden."""
-    from homeassistant.exceptions import HomeAssistantError
-
-    coordinator = make_coordinator()
-    with patch(
-        "custom_components.tsun.coordinator.mqtt.async_publish",
-        new=AsyncMock(side_effect=HomeAssistantError("broker weg")),
-    ):
-        sent = asyncio.run(
-            coordinator.async_send_command("inv1", "set_acl_mode", "strict")
-        )
-    assert sent is False
-
-
 def test_heartbeat_hält_knoten_frisch() -> None:
     """Auch Nachrichten ohne Messwerte gelten als Lebenszeichen."""
     coordinator = make_coordinator(nodes=())

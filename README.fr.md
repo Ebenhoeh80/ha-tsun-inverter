@@ -59,13 +59,10 @@ Copiez `custom_components/tsun/` dans le répertoire `config/custom_components/`
 | Sensor (cloud) | Puissance PV, production PV jour/mois/an/total, MPPT 1/2 puissance/tension/courant/production, température, batterie SOC/puissance, énergie restante, consommation maison, puissance réseau |
 | Sensor (diagnostic) | Erreurs logicielles, commandes AT bloquées, compteurs MQTT |
 | Binary sensor | Statut en ligne |
-| Number | Débit des commandes AT |
-| Select | Mode d'accès AT |
 | Update | Version connue de l'intégration |
 
 Les nouveaux nœuds sont détectés automatiquement dès que le proxy publie des données. Au maximum 16 nœuds sont pris en compte ; le nœud configuré est prioritaire.
 
-> **Remarque sur Number/Select :** Les deux commandes envoient les topics `set_at_rate_limit` et `set_acl_mode` au proxy. Pour la version amont actuellement utilisée, aucun effet fiable de ces commandes n'est documenté. Tant que le proxy ne les confirme pas, les entités ne servent que de valeurs mémorisées localement et ne peuvent pas modifier la configuration réelle de l'onduleur. Une erreur de publication est journalisée, et la valeur n'est pas acceptée de manière optimiste.
 
 ## Remarque sur les entités en double
 
@@ -103,7 +100,7 @@ L'identifiant d'entité est un exemple; utilisez celui affiché dans **Paramètr
 - **Connexion cloud refusée :** utilisez Reconfigurer ou le flux de réauthentification.
 - **Valeurs obsolètes :** attendez l'intervalle cloud ou vérifiez le proxy MQTT et le broker.
 - **Entités en double :** désactivez la découverte MQTT du proxy.
-- **Number/Select ne modifie pas l'onduleur :** aucun effet confirmé n'est disponible dans la version upstream actuelle.
+
 
 ## Désinstallation
 

@@ -76,7 +76,7 @@ def test_device_info_enthält_identifikator():
 def test_plattformen_sind_vollständig():
     """Alle für HACS relevanten Plattformen müssen Specs haben."""
     platforms = {spec.platform for spec in ENTITY_SPECS}
-    assert {"sensor", "binary_sensor", "number", "select", "update"} <= platforms
+    assert {"sensor", "binary_sensor", "update"} <= platforms
 
 
 def test_rated_power_hat_device_class():

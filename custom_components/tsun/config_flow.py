@@ -15,10 +15,14 @@ from homeassistant.components.mqtt import async_wait_for_mqtt_client
 from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.selector import (
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 
 from .cloud import TsunAuthError, TsunCloudApi, TsunCloudError, hash_password
 from .const import (
-    CONF_AT_RATE_LIMIT,
     CONF_DATA_SOURCE,
     CONF_PASSWORD,
     CONF_PASSWORD_HASH,
@@ -28,13 +32,14 @@ from .const import (
     CONF_USERNAME,
     DATA_SOURCE_CLOUD,
     DATA_SOURCE_MQTT,
-    DEFAULT_AT_RATE_LIMIT,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     MAX_SCAN_INTERVAL,
     MIN_SCAN_INTERVAL,
     NAME,
 )
+
+PASSWORD_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
 
 class TsunConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
@@ -135,7 +140,7 @@ class TsunConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[
             data_schema=vol.Schema(
                 {
                     vol.Required(CONF_USERNAME): str,
-                    vol.Required(CONF_PASSWORD): str,
+                    vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR,
                     vol.Optional(
                         CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL
                     ): vol.All(
@@ -197,7 +202,7 @@ class TsunConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[
 
         return self.async_show_form(
             step_id="reauth_confirm",
-            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): str}),
+            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR}),
             errors=errors,
         )
 
@@ -384,12 +389,7 @@ class TsunOptionsFlow(config_entries.OptionsFlow):
                 vol.Range(min=MIN_SCAN_INTERVAL, max=MAX_SCAN_INTERVAL),
             )
         else:
-            fields[
-                vol.Optional(
-                    CONF_AT_RATE_LIMIT,
-                    default=current.get(CONF_AT_RATE_LIMIT, DEFAULT_AT_RATE_LIMIT),
-                )
-            ] = vol.All(vol.Coerce(int), vol.Range(min=0, max=100))
+            fields = {}
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema(fields),
