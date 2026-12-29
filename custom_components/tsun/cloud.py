@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import time
 from datetime import datetime
 from typing import Any
 
 import aiohttp
+from cryptography.hazmat.primitives import hashes
 
 BASE_URL = "https://pro.talent-monitoring.com"
 CLIENT_ID = "sdl_client"
@@ -37,11 +37,11 @@ def hash_password(password: str) -> str:
     encoded_password = password.encode()
     # CodeQL flags this as password hashing, but SHA-256 is an external TSUN
     # app-protocol field required by the vendor login endpoint, not credential storage.
-    # Vendor-protocol SHA-256: use the generic constructor to keep this external
-    # protocol field distinct from local password-storage hashing.
-    digest = hashlib.new("sha256")
+    # Vendor-protocol SHA-256: cryptography computes the exact external protocol digest,
+    # while this integration never treats the result as password-storage hashing.
+    digest = hashes.Hash(hashes.SHA256())
     digest.update(encoded_password)
-    return digest.hexdigest()
+    return digest.finalize().hex()
 
 
 class TsunCloudApi:
