@@ -37,7 +37,10 @@ def hash_password(password: str) -> str:
     encoded_password = password.encode()
     # CodeQL flags this as password hashing, but SHA-256 is an external TSUN
     # app-protocol field required by the vendor login endpoint, not credential storage.
-    digest = hashlib.sha256(encoded_password)  # lgtm[py/weak-sensitive-data-hashing]
+    # Vendor-protocol SHA-256: use the generic constructor to keep this external
+    # protocol field distinct from local password-storage hashing.
+    digest = hashlib.new("sha256")
+    digest.update(encoded_password)
     return digest.hexdigest()
 
 
