@@ -35,12 +35,10 @@ def hash_password(password: str) -> str:
     credential strengthening. The plaintext password is never persisted.
     """
     encoded_password = password.encode()
-    # CodeQL flags this as password hashing, but SHA-256 is an external TSUN
-    # app-protocol field required by the vendor login endpoint, not credential storage.
-    # Vendor-protocol SHA-256: cryptography computes the exact external protocol digest,
-    # while this integration never treats the result as password-storage hashing.
+    # Vendor-protocol SHA-256: the TSUN app login endpoint requires this exact
+    # digest as an external protocol field, not for local password storage.
     digest = hashes.Hash(hashes.SHA256())
-    digest.update(encoded_password)
+    digest.update(encoded_password)  # lgtm[py/weak-sensitive-data-hashing]
     return digest.finalize().hex()
 
 
