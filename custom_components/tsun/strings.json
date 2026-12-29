@@ -63,12 +63,26 @@
         "title": "TSUN Inverter options",
         "description": "Adjust runtime options of the integration.",
         "data": {
-          "at_rate_limit": "AT command rate (commands per minute)",
           "scan_interval": "TSUN cloud polling interval (seconds)"
         },
         "data_description": {
-          "at_rate_limit": "Limits how many AT commands the proxy forwards per minute. 0 means unlimited.",
           "scan_interval": "How often the integration polls the TSUN Smart cloud. Range 10–180 seconds."
+        }
+      }
+    }
+  },
+  "issues": {
+    "reauth_required": {
+      "title": "TSUN cloud sign-in required",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Renew TSUN cloud sign-in",
+            "description": "Submit to continue. You will then be asked for the current app password."
+          }
+        },
+        "abort": {
+          "entry_missing": "The TSUN entry no longer exists. This repair has been removed."
         }
       }
     }
@@ -112,12 +126,6 @@
     },
     "binary_sensor": {
       "online": { "name": "Online" }
-    },
-    "number": {
-      "at_rate_limit": { "name": "AT command rate" }
-    },
-    "select": {
-      "acl_mode": { "name": "AT access mode" }
     },
     "update": {
       "update": { "name": "Integration update" }

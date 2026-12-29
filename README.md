@@ -94,18 +94,11 @@ installation and restart HA.
 | Sensor (cloud) | PV power, PV today/month/year/total, MPPT 1/2 power/voltage/current and generation, temperature, battery SOC/power, remaining energy, house consumption, grid power |
 | Sensor (diagnostic) | Software errors, blocked AT commands, MQTT counters |
 | Binary sensor | Online status |
-| Number | AT command rate |
-| Select | AT access mode |
 | Update | Known version of the integration |
 
 New nodes are detected automatically as soon as the proxy publishes data. At most 16 nodes are adopted;
 the configured node takes priority.
 
-> **Note on Number/Select:** The two controls send the topics `set_at_rate_limit` and `set_acl_mode` to
-> the proxy. For the currently used upstream version, no reliable effect of these commands is documented.
-> As long as the proxy does not confirm them, the entities only serve as local remembered values and
-> cannot change the inverter's actual configuration. A publishing error is logged and the value is not
-> accepted optimistically.
 
 ## Note on duplicate entities
 
@@ -146,7 +139,6 @@ The entity ID is an example; use the actual entity ID from **Settings → Device
 - **Cloud authentication fails:** use **Reconfigure** or the reauthentication repair, then check the app credentials.
 - **Stale values:** wait for the configured cloud poll interval or check the MQTT proxy and broker connection.
 - **Duplicate entities:** disable proxy MQTT discovery or remove the duplicate MQTT entities.
-- **Number/Select values do not change the inverter:** the upstream proxy currently provides no confirmed effect; these values are local remembered settings.
 
 ## Removal
 

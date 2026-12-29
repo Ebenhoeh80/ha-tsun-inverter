@@ -59,13 +59,10 @@ Copia `custom_components/tsun/` en el directorio `config/custom_components/` de 
 | Sensor (nube) | Potencia PV, producción PV hoy/mes/año/total, MPPT 1/2 potencia/tensión/corriente/generación, temperatura, batería SOC/potencia, energía restante, consumo doméstico, potencia de red |
 | Sensor (diagnóstico) | Errores de software, comandos AT bloqueados, contadores MQTT |
 | Binary sensor | Estado en línea |
-| Number | Frecuencia de comandos AT |
-| Select | Modo de acceso AT |
 | Update | Versión conocida de la integración |
 
 Los nodos nuevos se detectan automáticamente en cuanto el proxy publica datos. Se adoptan como máximo 16 nodos; el nodo configurado tiene prioridad.
 
-> **Nota sobre Number/Select:** Los dos controles envían los topics `set_at_rate_limit` y `set_acl_mode` al proxy. Para la versión upstream utilizada actualmente, no hay documentado un efecto fiable de estos comandos. Mientras el proxy no los confirme, las entidades solo sirven como valores recordados localmente y no pueden cambiar la configuración real del inversor. Un error de publicación se registra en el log y el valor no se acepta de forma optimista.
 
 ## Nota sobre entidades duplicadas
 
@@ -103,7 +100,6 @@ La ID de entidad es un ejemplo; usa la ID real de **Configuración → Dispositi
 - **Se rechaza el acceso cloud:** usa Reconfigurar o el flujo de reautenticación.
 - **Valores obsoletos:** espera el intervalo cloud o revisa el proxy MQTT y el broker.
 - **Entidades duplicadas:** desactiva la detección MQTT del proxy.
-- **Number/Select no cambia el inversor:** la versión upstream actual no confirma ningún efecto.
 
 ## Desinstalación
 

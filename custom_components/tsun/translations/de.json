@@ -59,12 +59,26 @@
         "title": "TSUN Inverter-Optionen",
         "description": "Laufzeitoptionen der Integration anpassen.",
         "data": {
-          "at_rate_limit": "AT-Befehlsrate (Befehle pro Minute)",
           "scan_interval": "TSUN-Cloud-Abfrageintervall (Sekunden)"
         },
         "data_description": {
-          "at_rate_limit": "Begrenzt die Anzahl der AT-Befehle, die der Proxy pro Minute weiterleitet. 0 bedeutet unbegrenzt.",
           "scan_interval": "Wie oft die Integration die TSUN-Smart-Cloud abfragt. Bereich 10–180 Sekunden."
+        }
+      }
+    }
+  },
+  "issues": {
+    "reauth_required": {
+      "title": "TSUN-Cloud-Anmeldung erforderlich",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "TSUN-Cloud-Anmeldung erneuern",
+            "description": "Mit Absenden fortfahren. Danach wirst du nach dem aktuellen App-Passwort gefragt."
+          }
+        },
+        "abort": {
+          "entry_missing": "Der TSUN-Eintrag existiert nicht mehr. Diese Reparatur wurde entfernt."
         }
       }
     }
@@ -108,12 +122,6 @@
     },
     "binary_sensor": {
       "online": { "name": "Online" }
-    },
-    "number": {
-      "at_rate_limit": { "name": "AT-Befehlsrate" }
-    },
-    "select": {
-      "acl_mode": { "name": "AT-Zugriffsmodus" }
     },
     "update": {
       "update": { "name": "Integrationsupdate" }

@@ -4,6 +4,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+- Removed the unconfirmed AT command rate and access mode Number/Select entities and options.
+- Added password selectors for Cloud setup and reauthentication.
+- Added fixable reauthentication repair issue handling.
+
+- Added a fixable Home Assistant repair for rejected TSUN Smart cloud credentials and documented the reauthentication/removal lifecycle.
+- Added an explicit CodeQL protocol exception for the vendor-required SHA-256 login digest; it is not used for password storage or credential strengthening. The prior CodeQL alert was dismissed on 2026-12-28 as a false positive after source and data-flow review.
+
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 

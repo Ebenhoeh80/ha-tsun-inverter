@@ -86,13 +86,10 @@ https://github.com/Ebenhoeh80/ha-tsun-inverter
 | Sensor (Cloud) | PV-Leistung, PV heute/Monat/Jahr/Gesamt, MPPT 1/2 Leistung/Spannung/Strom und Ertrag, Temperatur, Batterie-Ladestand/-leistung, Restenergie, Hausverbrauch, Netzleistung |
 | Sensor (Diagnose) | Softwarefehler, blockierte AT-Befehle, MQTT-Zähler |
 | Binärsensor | Online-Status |
-| Number | AT-Befehlsrate |
-| Select | AT-Zugriffsmodus |
 | Update | Bekannte Version der Integration |
 
 Neue Knoten werden automatisch erkannt, sobald der Proxy Daten veröffentlicht. Es werden höchstens 16 Knoten übernommen; der konfigurierte Knoten hat Vorrang.
 
-> **Hinweis zu Number/Select:** Die beiden Steuerelemente senden die Topics `set_at_rate_limit` und `set_acl_mode` an den Proxy. Für die derzeit eingesetzte Upstream-Version ist keine verlässliche Wirkung dieser Befehle dokumentiert. Solange der Proxy keine Bestätigung zurückmeldet, dienen die Entitäten nur als lokale Merkwerte und können die tatsächliche Konfiguration des Wechselrichters nicht ändern. Ein Publish-Fehler wird geloggt und der Wert nicht optimistisch übernommen.
 
 ## Hinweis zu doppelten Entitäten
 
@@ -131,7 +128,7 @@ Die Entity-ID ist ein Beispiel. Verwende die tatsächliche Entity-ID unter **Ein
 - **Cloud-Anmeldung schlägt fehl:** **Neu konfigurieren** oder den Reauth-Reparaturablauf verwenden und App-Zugangsdaten prüfen.
 - **Veraltete Werte:** Cloud-Abfrageintervall abwarten oder MQTT-Proxy und Broker-Verbindung prüfen.
 - **Doppelte Entitäten:** Proxy-MQTT-Discovery deaktivieren oder doppelte MQTT-Entitäten entfernen.
-- **Number/Select ändern den Wechselrichter nicht:** Eine bestätigte Wirkung ist im derzeitigen Upstream-Proxy nicht belegt; die Werte sind lokale Merkwerte.
+
 
 ## Deinstallation
 

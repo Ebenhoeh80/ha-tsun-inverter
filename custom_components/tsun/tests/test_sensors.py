@@ -76,7 +76,7 @@ def test_device_info_enthält_identifikator():
 def test_plattformen_sind_vollständig():
     """Alle für HACS relevanten Plattformen müssen Specs haben."""
     platforms = {spec.platform for spec in ENTITY_SPECS}
-    assert {"sensor", "binary_sensor", "number", "select", "update"} <= platforms
+    assert {"sensor", "binary_sensor", "update"} <= platforms
 
 
 def test_rated_power_hat_device_class():
@@ -130,6 +130,17 @@ def test_device_info_placeholder_serial_number_is_ignored() -> None:
     sensor = TsunSensor(coordinator, "entry1", "inv_1", spec)
     assert isinstance(sensor._attr_device_info, DeviceInfo)
     assert sensor._attr_device_info.serial_number is None
+
+
+def test_repair_translation_is_present_in_all_languages() -> None:
+    """The reauth repair key is present in strings and every shipped language."""
+    import json
+    from pathlib import Path
+
+    base = Path(__file__).resolve().parents[1]
+    for filename in ("strings.json", "translations/en.json", "translations/de.json"):
+        data = json.loads((base / filename).read_text(encoding="utf-8"))
+        assert "reauth_required" in data["issues"]
 
 
 def test_cloud_mppt_specs_are_defined() -> None:

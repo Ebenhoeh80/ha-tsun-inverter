@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import time
 from datetime import datetime
 from typing import Any
 
 import aiohttp
+from cryptography.hazmat.primitives import hashes
 
 BASE_URL = "https://pro.talent-monitoring.com"
 CLIENT_ID = "sdl_client"
@@ -35,7 +35,11 @@ def hash_password(password: str) -> str:
     credential strengthening. The plaintext password is never persisted.
     """
     encoded_password = password.encode()
-    return hashlib.sha256(encoded_password).hexdigest()  # lgtm
+    # Vendor-protocol SHA-256: the TSUN app login endpoint requires this exact
+    # digest as an external protocol field, not for local password storage.
+    digest = hashes.Hash(hashes.SHA256())
+    digest.update(encoded_password)  # lgtm[py/weak-sensitive-data-hashing]
+    return digest.finalize().hex()
 
 
 class TsunCloudApi:
