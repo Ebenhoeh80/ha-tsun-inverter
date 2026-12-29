@@ -37,9 +37,8 @@ def hash_password(password: str) -> str:
     encoded_password = password.encode()
     # CodeQL flags this as password hashing, but SHA-256 is an external TSUN
     # app-protocol field required by the vendor login endpoint, not credential storage.
-    # lgtm[py/weak-sensitive-data-hashing]
-    # codeql[py/weak-sensitive-data-hashing]
-    return hashlib.sha256(encoded_password).hexdigest()
+    digest = hashlib.sha256(encoded_password)  # lgtm[py/weak-sensitive-data-hashing]
+    return digest.hexdigest()
 
 
 class TsunCloudApi:
