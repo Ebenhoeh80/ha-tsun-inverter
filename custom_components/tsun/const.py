@@ -64,5 +64,5 @@ UNIT_KILO_WATT_HOUR = "kWh"
 UNIT_COUNT = "count"
 
 LOGGER = "custom_components.tsun"
-VERSION = "0.5.3"
+VERSION = "0.5.4"
 DEFAULT_VERSION = VERSION
