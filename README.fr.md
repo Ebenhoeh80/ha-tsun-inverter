@@ -100,6 +100,7 @@ L'identifiant d'entité est un exemple; utilisez celui affiché dans **Paramètr
 - **Connexion cloud refusée :** utilisez Reconfigurer ou le flux de réauthentification.
 - **Valeurs obsolètes :** attendez l'intervalle cloud ou vérifiez le proxy MQTT et le broker.
 - **Entités en double :** désactivez la découverte MQTT du proxy.
+- **Entités supprimées après la mise à jour :** les entités supprimées de taux AT et de mode d'accès peuvent rester comme entrées orphelines dans le registre des entités ; supprimez-les manuellement dans **Paramètres → Appareils et services → Entités**.
 
 
 ## Désinstallation

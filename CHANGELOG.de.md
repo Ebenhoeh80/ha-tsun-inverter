@@ -4,10 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
-- Unbestätigte AT-Befehlsrate-/Zugriffsmodus-Number-/Select-Entitäten und Option entfernt.
+- Unbestätigte AT-Befehlsrate-/Zugriffsmodus-Number-/Select-Entitäten und Option entfernt. Entfernte Entitäten können verwaiste Einträge im Entity-Register von Home Assistant hinterlassen; diese nach dem Upgrade bitte manuell löschen.
 - Passwortfelder für Cloud-Einrichtung und erneute Anmeldung als Password-Selector ergänzt.
-- Behebbares Reauth-Reparatur-Issue ergänzt.
-
 - Behebbares Home-Assistant-Reparatur-Issue für abgelehnte TSUN-Smart-Cloud-Zugangsdaten und dokumentierten Reauth-/Entfernungs-Lebenszyklus ergänzt.
 - CodeQL-Protokollausnahme für den vom Anbieter geforderten SHA-256-Anmeldedigest ergänzt; nicht für Passwortspeicherung oder Credential-Härtung verwendet. Der frühere CodeQL-Befund wurde am 28.12.2026 nach Quell-/Datenflussprüfung als False Positive geschlossen.
 

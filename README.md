@@ -139,6 +139,7 @@ The entity ID is an example; use the actual entity ID from **Settings → Device
 - **Cloud authentication fails:** use **Reconfigure** or the reauthentication repair, then check the app credentials.
 - **Stale values:** wait for the configured cloud poll interval or check the MQTT proxy and broker connection.
 - **Duplicate entities:** disable proxy MQTT discovery or remove the duplicate MQTT entities.
+- **Removed entities after upgrading:** the removed AT rate and access-mode entities may remain as orphaned entries in the entity registry; delete them manually under **Settings → Devices & services → Entities**.
 
 ## Removal
 
