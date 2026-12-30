@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+## 0.5.4 - 2026-12-30
+
 - Unbestätigte AT-Befehlsrate-/Zugriffsmodus-Number-/Select-Entitäten und Option entfernt. Entfernte Entitäten können verwaiste Einträge im Entity-Register von Home Assistant hinterlassen; diese nach dem Upgrade bitte manuell löschen.
 - Passwortfelder für Cloud-Einrichtung und erneute Anmeldung als Password-Selector ergänzt.
 - Behebbares Home-Assistant-Reparatur-Issue für abgelehnte TSUN-Smart-Cloud-Zugangsdaten und dokumentierten Reauth-/Entfernungs-Lebenszyklus ergänzt.

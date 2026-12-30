@@ -6,6 +6,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+## 0.5.4 - 2026-12-30
+
 - Removed the unconfirmed AT command rate and access mode Number/Select entities and options. Removed entities may leave orphaned entries in the Home Assistant entity registry; delete them manually after upgrading.
 - Added password selectors for Cloud setup and reauthentication.
 - Added a fixable Home Assistant repair for rejected TSUN Smart cloud credentials and documented the reauthentication/removal lifecycle.

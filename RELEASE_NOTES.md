@@ -2,6 +2,26 @@
 
 # TSUN Inverter - Release Notes
 
+## 0.5.4 - 2026-12-30
+
+- **Version:** 0.5.4
+- **Repository:** https://github.com/Ebenhoeh80/ha-tsun-inverter
+
+### Main changes
+
+- Adds password selectors for Cloud setup and reauthentication.
+- Adds a fixable repair for rejected TSUN Smart cloud credentials and documents the reauthentication/removal lifecycle.
+- Removes the unconfirmed AT command rate and access mode entities and options; orphaned entity-registry entries must be deleted manually after upgrading.
+- Adds an explicit, narrowly scoped CodeQL protocol exception for the vendor-required SHA-256 login digest (not used for password storage or credential strengthening).
+
+### Live HAOS gate
+
+- Pending candidate readback on the release candidate.
+
+### Verification
+
+- Local gates on the release candidate: pending.
+
 ## 0.5.3 - 2026-12-16
 
 - **Version:** 0.5.3

@@ -1,5 +1,25 @@
 # TSUN Inverter – Release-Hinweise
 
+## 0.5.4 - 2026-12-30
+
+- **Version:** 0.5.4
+- **Repository:** https://github.com/Ebenhoeh80/ha-tsun-inverter
+
+### Hauptänderungen
+
+- Passwortfelder für Cloud-Einrichtung und erneute Anmeldung als Password-Selector ergänzt.
+- Behebbares Reparatur-Issue für abgelehnte TSUN-Smart-Cloud-Zugangsdaten und dokumentierten Reauth-/Entfernungs-Lebenszyklus ergänzt.
+- Unbestätigte AT-Befehlsrate-/Zugriffsmodus-Entitäten und -Optionen entfernt; verwaiste Entity-Registry-Einträge müssen nach dem Upgrade manuell gelöscht werden.
+- Enge CodeQL-Protokollausnahme für den vom Anbieter geforderten SHA-256-Anmeldedigest ergänzt (nicht für Passwortspeicherung oder Credential-Härtung).
+
+### Live-HAOS-Gate
+
+- Kandidaten-Readback auf dem Release-Kandidaten ausstehend.
+
+### Verifikation
+
+- Lokale Gates auf dem Release-Kandidaten: ausstehend.
+
 ## 0.5.3 - 2026-12-16
 
 - **Version:** 0.5.3
