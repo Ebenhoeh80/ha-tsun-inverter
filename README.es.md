@@ -100,6 +100,7 @@ La ID de entidad es un ejemplo; usa la ID real de **Configuración → Dispositi
 - **Se rechaza el acceso cloud:** usa Reconfigurar o el flujo de reautenticación.
 - **Valores obsoletos:** espera el intervalo cloud o revisa el proxy MQTT y el broker.
 - **Entidades duplicadas:** desactiva la detección MQTT del proxy.
+- **Entidades eliminadas tras la actualización:** las entidades eliminadas de tasa AT y modo de acceso pueden quedar como entradas huérfanas en el registro de entidades; elimínelas manualmente en **Configuración → Dispositivos y servicios → Entidades**.
 
 ## Desinstalación
 

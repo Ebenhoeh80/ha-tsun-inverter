@@ -128,6 +128,7 @@ Die Entity-ID ist ein Beispiel. Verwende die tatsächliche Entity-ID unter **Ein
 - **Cloud-Anmeldung schlägt fehl:** **Neu konfigurieren** oder den Reauth-Reparaturablauf verwenden und App-Zugangsdaten prüfen.
 - **Veraltete Werte:** Cloud-Abfrageintervall abwarten oder MQTT-Proxy und Broker-Verbindung prüfen.
 - **Doppelte Entitäten:** Proxy-MQTT-Discovery deaktivieren oder doppelte MQTT-Entitäten entfernen.
+- **Entfernte Entitäten nach dem Upgrade:** Die entfernten AT-Rate- und Zugriffsmodus-Entitäten können als verwaiste Einträge im Entity-Register verbleiben; diese unter **Einstellungen → Geräte & Dienste → Entitäten** manuell löschen.
 
 
 ## Deinstallation
