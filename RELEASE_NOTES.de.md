@@ -13,7 +13,8 @@
 
 ### Live-HAOS-Gate
 
-- Kandidaten-Readback auf dem Release-Kandidaten ausstehend.
+- Kandidat `50fb410` auf Home Assistant OS 18.4 / Core 2026.12.4 nach Vollbackup `48f11109` deployt; alle 18 Dateien stimmten nach dem Neustart im Readback exakt überein.
+- Config Entry blieb `loaded` mit Reconfigure-Unterstützung, die Diagnose meldete keine Issues, das Fehlerlog keine TSUN-Fehler, und der Nennleistungs-Sensor (`800 W`) war wieder vorhanden.
 
 ### Verifikation
 

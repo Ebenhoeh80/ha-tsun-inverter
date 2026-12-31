@@ -15,7 +15,8 @@
 
 ### Live HAOS gate
 
-- Pending candidate readback on the release candidate.
+- Candidate `50fb410` deployed to Home Assistant OS 18.4 / Core 2026.12.4 after full backup `48f11109`; all 18 files matched by readback after restart.
+- Config entry stayed `loaded` with reconfigure support, diagnostics reported no issues, the error log had no TSUN errors, and the rated-power sensor (`800 W`) was present again.
 
 ### Verification
 
