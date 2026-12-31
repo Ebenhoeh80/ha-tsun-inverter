@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+## 0.5.5 - 2026-12-31
+
 - Cloud-Reconfigure-Flow bricht bei fehlgeschlagener Anlagenerkennung mit `invalid_auth`, `cannot_connect` oder `no_stations` ab und wiederholt die Anlagensuche, statt bei einem ohne Anlage übermittelten Formular einen `KeyError` auszulösen.
 - Nennleistungs-Sensor für MQTT-Proxy-Daten wiederhergestellt und für Cloud-Daten beibehalten.
 - Mindestversion Home Assistant auf 2026.6.0 angehoben (`RepairsFlowResult`) und Cloud-Login-Troubleshooting ausschließlich auf den Reauthentifizierungsablauf verwiesen.
