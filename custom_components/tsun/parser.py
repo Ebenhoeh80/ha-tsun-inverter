@@ -410,6 +410,10 @@ CLOUD_SENSOR_SUFFIXES = frozenset(
     }
 )
 
+# Sensors available from both the cloud API and the local MQTT proxy.
+SHARED_SENSOR_SUFFIXES = frozenset({"rated_power"})
+CLOUD_ONLY_SENSOR_SUFFIXES = CLOUD_SENSOR_SUFFIXES - SHARED_SENSOR_SUFFIXES
+
 _SPEC_BY_KEY: dict[str, EntitySpec] = {
     key: spec for spec in ENTITY_SPECS for key in spec.keys
 }

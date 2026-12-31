@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import asyncio
 import inspect
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from homeassistant.helpers.selector import TextSelectorType
 
+from custom_components.tsun.cloud import TsunAuthError, TsunCloudError
 from custom_components.tsun.config_flow import TsunConfigFlow, TsunOptionsFlow
 from custom_components.tsun.const import (
     CONF_DATA_SOURCE,
@@ -223,3 +225,168 @@ def test_reconfigure_unknown_entry_bricht_ab() -> None:
     }
     result = asyncio.run(TsunConfigFlow.async_step_reconfigure(flow, None))
     assert result["reason"] == "unknown_entry"
+
+
+def _reconfigure_flow() -> tuple[MagicMock, MagicMock]:
+    """Build a cloud reconfigure flow backed by a mocked config entry."""
+    flow = MagicMock()
+    flow.context = {"entry_id": "entry-1"}
+    flow.hass = MagicMock()
+    flow.hass.config_entries.async_reload = AsyncMock()
+    flow.async_abort.side_effect = lambda *, reason: {
+        "type": "abort",
+        "reason": reason,
+    }
+    flow.async_show_form.side_effect = lambda **kwargs: {
+        "type": "form",
+        **kwargs,
+    }
+    entry = make_entry(
+        entry_id="entry-1",
+        data={
+            CONF_DATA_SOURCE: DATA_SOURCE_CLOUD,
+            CONF_USERNAME: "test@example.invalid",
+            CONF_PASSWORD_HASH: "a" * 64,
+            CONF_STATION_ID: 123456,
+            CONF_STATION_NAME: "Test Plant",
+            CONF_SCAN_INTERVAL: 60,
+        },
+        options={},
+    )
+    flow.hass.config_entries.async_get_entry.return_value = entry
+    return flow, entry
+
+
+def _run_reconfigure(
+    flow: MagicMock,
+    api: MagicMock,
+    user_input: dict | None = None,
+) -> Any:
+    with (
+        patch(
+            "custom_components.tsun.config_flow.async_get_clientsession",
+            return_value=MagicMock(),
+        ),
+        patch(
+            "custom_components.tsun.config_flow.TsunCloudApi",
+            return_value=api,
+        ),
+    ):
+        return asyncio.run(TsunConfigFlow.async_step_reconfigure(flow, user_input))
+
+
+def test_reconfigure_aborts_on_invalid_auth() -> None:
+    """A rejected cloud login aborts instead of showing a broken form."""
+    flow, _ = _reconfigure_flow()
+    api = MagicMock()
+    api.login = AsyncMock(side_effect=TsunAuthError("denied"))
+    api.stations = AsyncMock()
+
+    result = _run_reconfigure(flow, api)
+
+    assert result == {"type": "abort", "reason": "invalid_auth"}
+    flow.async_show_form.assert_not_called()
+
+
+def test_reconfigure_aborts_on_cloud_connection_error() -> None:
+    """An unavailable cloud aborts with a clear connection reason."""
+    flow, _ = _reconfigure_flow()
+    api = MagicMock()
+    api.login = AsyncMock(side_effect=TsunCloudError("offline"))
+    api.stations = AsyncMock()
+
+    result = _run_reconfigure(flow, api)
+
+    assert result == {"type": "abort", "reason": "cannot_connect"}
+    flow.async_show_form.assert_not_called()
+
+
+def test_reconfigure_aborts_without_stations() -> None:
+    """An account without stations aborts instead of omitting the plant field."""
+    flow, _ = _reconfigure_flow()
+    api = MagicMock()
+    api.login = AsyncMock()
+    api.stations = AsyncMock(return_value=[])
+
+    result = _run_reconfigure(flow, api)
+
+    assert result == {"type": "abort", "reason": "no_stations"}
+    flow.async_show_form.assert_not_called()
+
+
+def test_reconfigure_submit_without_station_retries_lookup() -> None:
+    """A submitted form without a plant retries lookup and shows the form again."""
+    flow, _ = _reconfigure_flow()
+    api = MagicMock()
+    api.login = AsyncMock()
+    api.stations = AsyncMock(return_value=[{"id": 123456, "name": "Test Plant"}])
+
+    result = _run_reconfigure(flow, api, {CONF_SCAN_INTERVAL: 30})
+
+    assert result["type"] == "form"
+    assert result["step_id"] == "reconfigure"
+    keys = {str(key) for key in result["data_schema"].schema}
+    assert CONF_STATION_ID in keys
+    flow.hass.config_entries.async_update_entry.assert_not_called()
+    flow.hass.config_entries.async_reload.assert_not_called()
+
+
+def test_reconfigure_submit_without_station_aborts_on_auth_error() -> None:
+    """A retry triggered by a station-less submit still aborts on login failure."""
+    flow, _ = _reconfigure_flow()
+    api = MagicMock()
+    api.login = AsyncMock(side_effect=TsunAuthError("denied"))
+    api.stations = AsyncMock()
+
+    result = _run_reconfigure(flow, api, {CONF_SCAN_INTERVAL: 30})
+
+    assert result == {"type": "abort", "reason": "invalid_auth"}
+    flow.async_show_form.assert_not_called()
+
+
+def test_reconfigure_submit_unknown_station_aborts() -> None:
+    """A station missing from the current account aborts with no_stations."""
+    flow, _ = _reconfigure_flow()
+    api = MagicMock()
+    api.login = AsyncMock()
+    api.stations = AsyncMock(return_value=[{"id": 654321, "name": "Other Plant"}])
+
+    result = _run_reconfigure(
+        flow,
+        api,
+        {CONF_STATION_ID: 123456, CONF_SCAN_INTERVAL: 30},
+    )
+
+    assert result == {"type": "abort", "reason": "no_stations"}
+    flow.hass.config_entries.async_update_entry.assert_not_called()
+
+
+def test_reconfigure_success_updates_station_and_interval() -> None:
+    """Choosing a station and interval still persists both values."""
+    flow, entry = _reconfigure_flow()
+    api = MagicMock()
+    api.login = AsyncMock()
+    api.stations = AsyncMock(
+        return_value=[
+            {"id": 123456, "name": "Test Plant"},
+            {"id": 654321, "name": "Other Plant"},
+        ]
+    )
+
+    result = _run_reconfigure(
+        flow,
+        api,
+        {CONF_STATION_ID: 654321, CONF_SCAN_INTERVAL: 30},
+    )
+
+    assert result == {"type": "abort", "reason": "reconfigure_successful"}
+    flow.hass.config_entries.async_update_entry.assert_called_once_with(
+        entry,
+        data={
+            **entry.data,
+            CONF_STATION_ID: 654321,
+            CONF_STATION_NAME: "Other Plant",
+        },
+        options={CONF_SCAN_INTERVAL: 30},
+    )
+    flow.hass.config_entries.async_reload.assert_awaited_once_with(entry.entry_id)

@@ -36,7 +36,7 @@ Marketplace and HACS filter and display these values:
 - category: `energy.solar_batteries`;
 - connectivity: `cloud` and `mqtt`;
 - IoT class: `cloud_polling`;
-- minimum Home Assistant version: 2024.11.0;
+- minimum Home Assistant version: 2026.6.0;
 - full release version matching the manifest and Git tag.
 
 The MQTT path remains backward-compatible. The Marketplace and release purpose is the read-only cloud path.

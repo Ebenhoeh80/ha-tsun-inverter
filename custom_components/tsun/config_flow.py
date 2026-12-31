@@ -6,7 +6,7 @@ from typing import Any
 
 try:  # HA >= 2026.11
     import probatio as vol
-except ImportError:  # pragma: no cover - HA 2024.11 ... 2026.10
+except ImportError:  # pragma: no cover - HA 2026.6 ... 2026.10
     # Ältere HA-Versionen erwarten voluptuous-Schemas in `data_entry_flow`.
     import voluptuous as vol  # type: ignore[no-redef]
 
@@ -213,7 +213,6 @@ class TsunConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[
         if entry.data.get(CONF_DATA_SOURCE) != DATA_SOURCE_CLOUD:
             return self.async_abort(reason="cloud_reconfigure_not_supported")
 
-        errors: dict[str, str] = {}
         username = str(entry.data.get(CONF_USERNAME) or "")
         password_hash = str(entry.data.get(CONF_PASSWORD_HASH) or "")
         api = TsunCloudApi(
@@ -221,54 +220,49 @@ class TsunConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[
             username,
             password_hash,
         )
+        current_interval = int(
+            entry.options.get(
+                CONF_SCAN_INTERVAL,
+                entry.data.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
+            )
+        )
+        submitted_station_id: int | None = None
+        scan_interval = current_interval
+        if user_input is not None and user_input.get(CONF_STATION_ID) is not None:
+            submitted_station_id = int(user_input[CONF_STATION_ID])
+            scan_interval = int(user_input.get(CONF_SCAN_INTERVAL, current_interval))
 
-        if user_input is not None:
-            station_id = int(user_input[CONF_STATION_ID])
-            scan_interval = int(user_input[CONF_SCAN_INTERVAL])
-            try:
-                stations = await api.stations()
-            except TsunAuthError:
-                errors["base"] = "invalid_auth"
-                stations = []
-            except TsunCloudError:
-                errors["base"] = "cannot_connect"
-                stations = []
-            else:
-                station = next(
-                    (item for item in stations if int(item["id"]) == station_id),
-                    None,
-                )
-                if station is None:
-                    errors["base"] = "no_stations"
-                else:
-                    self.hass.config_entries.async_update_entry(
-                        entry,
-                        data={
-                            **entry.data,
-                            CONF_STATION_ID: station_id,
-                            CONF_STATION_NAME: str(station.get("name") or ""),
-                        },
-                        options={
-                            **entry.options,
-                            CONF_SCAN_INTERVAL: scan_interval,
-                        },
-                    )
-                    await self.hass.config_entries.async_reload(entry.entry_id)
-                    return self.async_abort(reason="reconfigure_successful")
-        else:
-            try:
-                await api.login()
-                stations = await api.stations()
-            except TsunAuthError:
-                errors["base"] = "invalid_auth"
-                stations = []
-            except TsunCloudError:
-                errors["base"] = "cannot_connect"
-                stations = []
-
+        try:
+            await api.login()
+            stations = await api.stations()
+        except TsunAuthError:
+            return self.async_abort(reason="invalid_auth")
+        except TsunCloudError:
+            return self.async_abort(reason="cannot_connect")
         if not stations:
-            if "base" not in errors:
-                errors["base"] = "no_stations"
+            return self.async_abort(reason="no_stations")
+
+        if submitted_station_id is not None:
+            station = next(
+                (item for item in stations if int(item["id"]) == submitted_station_id),
+                None,
+            )
+            if station is None:
+                return self.async_abort(reason="no_stations")
+            self.hass.config_entries.async_update_entry(
+                entry,
+                data={
+                    **entry.data,
+                    CONF_STATION_ID: submitted_station_id,
+                    CONF_STATION_NAME: str(station.get("name") or ""),
+                },
+                options={
+                    **entry.options,
+                    CONF_SCAN_INTERVAL: scan_interval,
+                },
+            )
+            await self.hass.config_entries.async_reload(entry.entry_id)
+            return self.async_abort(reason="reconfigure_successful")
 
         options = {
             int(item["id"]): str(
@@ -277,27 +271,19 @@ class TsunConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[
             for item in stations
         }
         current_station = entry.data.get(CONF_STATION_ID)
-        current_interval = entry.options.get(
-            CONF_SCAN_INTERVAL,
-            entry.data.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
-        )
         fields: dict[Any, Any] = {
             vol.Optional(
                 CONF_SCAN_INTERVAL,
-                default=int(current_interval),
+                default=current_interval,
             ): vol.All(
                 vol.Coerce(int),
                 vol.Range(min=MIN_SCAN_INTERVAL, max=MAX_SCAN_INTERVAL),
             ),
         }
-        if options:
-            fields[vol.Required(CONF_STATION_ID, default=current_station)] = vol.In(
-                options
-            )
+        fields[vol.Required(CONF_STATION_ID, default=current_station)] = vol.In(options)
         return self.async_show_form(
             step_id="reconfigure",
             data_schema=vol.Schema(fields),
-            errors=errors,
         )
 
     async def async_step_cloud_station(

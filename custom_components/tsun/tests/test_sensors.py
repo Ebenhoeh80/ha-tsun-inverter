@@ -2,7 +2,9 @@
 
 from homeassistant.helpers.device_registry import DeviceInfo
 
+from custom_components.tsun.const import DATA_SOURCE_CLOUD, DATA_SOURCE_MQTT
 from custom_components.tsun.parser import (
+    CLOUD_ONLY_SENSOR_SUFFIXES,
     CLOUD_SENSOR_SUFFIXES,
     ENTITY_SPECS,
     device_info,
@@ -10,7 +12,7 @@ from custom_components.tsun.parser import (
     spec_for_key,
     unique_id,
 )
-from custom_components.tsun.sensor import TsunSensor
+from custom_components.tsun.sensor import TsunSensor, sensor_specs_for_source
 from custom_components.tsun.tests.helpers import make_coordinator
 
 
@@ -160,3 +162,47 @@ def test_cloud_mppt_specs_are_defined() -> None:
     ):
         assert suffix in CLOUD_SENSOR_SUFFIXES
         assert spec_for_key(suffix) is not None
+
+
+def test_rated_power_is_available_for_mqtt_and_cloud() -> None:
+    """The shared rated-power sensor must be created for both data sources."""
+    mqtt_suffixes = {spec.suffix for spec in sensor_specs_for_source(DATA_SOURCE_MQTT)}
+    cloud_suffixes = {
+        spec.suffix for spec in sensor_specs_for_source(DATA_SOURCE_CLOUD)
+    }
+
+    assert "rated_power" in mqtt_suffixes
+    assert "rated_power" in cloud_suffixes
+
+
+def test_mqtt_source_excludes_only_cloud_only_sensors() -> None:
+    """MQTT keeps its proxy sensors and does not gain cloud-only sensors."""
+    mqtt_suffixes = {spec.suffix for spec in sensor_specs_for_source(DATA_SOURCE_MQTT)}
+    expected_mqtt = {
+        spec.suffix
+        for spec in ENTITY_SPECS
+        if spec.platform == "sensor" and spec.suffix not in CLOUD_ONLY_SENSOR_SUFFIXES
+    }
+
+    assert mqtt_suffixes == expected_mqtt
+    assert "rated_power" in mqtt_suffixes
+    assert "pv_power" not in mqtt_suffixes
+    assert "pv_power" in CLOUD_ONLY_SENSOR_SUFFIXES
+    assert "total_generation_today" in mqtt_suffixes
+    assert "total_generation_total" in mqtt_suffixes
+
+
+def test_cloud_source_keeps_all_cloud_sensors() -> None:
+    """Cloud sensor selection remains unchanged, including rated power."""
+    cloud_suffixes = {
+        spec.suffix for spec in sensor_specs_for_source(DATA_SOURCE_CLOUD)
+    }
+    expected_cloud = {
+        spec.suffix
+        for spec in ENTITY_SPECS
+        if spec.platform == "sensor" and spec.suffix in CLOUD_SENSOR_SUFFIXES
+    }
+
+    assert cloud_suffixes == expected_cloud
+    assert "rated_power" in cloud_suffixes
+    assert "pv_power" in cloud_suffixes

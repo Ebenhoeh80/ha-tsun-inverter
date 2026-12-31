@@ -36,7 +36,7 @@ cloud API. It exposes native PV, battery and diagnostic entities.
 ## Prerequisites
 
 ### MQTT source
-- Home Assistant 2024.11.0 or newer (required for `ConfigFlowResult` and the coordinator config entry)
+- Home Assistant 2026.6.0 or newer (required for `RepairsFlowResult` in the cloud repair flow)
 - The Home Assistant MQTT integration must be configured
 - A running TSUN Gen3 proxy publishing its data to the same broker (default topic `tsun/<node_id>/<group>`)
 
@@ -69,7 +69,7 @@ If it is not listed in the catalog yet, use **Settings → Marketplace → ⋮ �
 https://github.com/Ebenhoeh80/ha-tsun-inverter
 ```
 
-### Home Assistant 2026.10 and earlier
+### Home Assistant 2026.6 to 2026.10
 
 1. Open HACS → **Integrations**.
 2. Open the menu (⋮) → **Custom repositories**.
@@ -136,7 +136,7 @@ The entity ID is an example; use the actual entity ID from **Settings → Device
 ## Troubleshooting
 
 - **No entities:** confirm MQTT topics under `tsun/#`, or verify cloud login, station selection and account access.
-- **Cloud authentication fails:** use **Reconfigure** or the reauthentication repair, then check the app credentials.
+- **Cloud authentication fails:** use the reauthentication repair, then check the app credentials.
 - **Stale values:** wait for the configured cloud poll interval or check the MQTT proxy and broker connection.
 - **Duplicate entities:** disable proxy MQTT discovery or remove the duplicate MQTT entities.
 - **Removed entities after upgrading:** the removed AT rate and access-mode entities may remain as orphaned entries in the entity registry; delete them manually under **Settings → Devices & services → Entities**.
