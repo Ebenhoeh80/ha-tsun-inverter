@@ -2,6 +2,25 @@
 
 # TSUN Inverter - Release Notes
 
+## 0.5.5 - 2026-12-31
+
+- **Version:** 0.5.5
+- **Repository:** https://github.com/Ebenhoeh80/ha-tsun-inverter
+
+### Main changes
+
+- Aborts Cloud reconfigure with `invalid_auth`, `cannot_connect` or `no_stations` when station discovery fails, and retries the lookup instead of raising `KeyError` when a submitted form has no plant.
+- Restores the rated-power sensor for MQTT proxy data while keeping it for Cloud data.
+- Raises the minimum Home Assistant version to 2026.6.0 (`RepairsFlowResult`) and points Cloud-login troubleshooting to the reauthentication flow only.
+
+### Live HAOS gate
+
+- Pending candidate readback on the release candidate.
+
+### Verification
+
+- Local gates on the release candidate: 90 tests passed; Ruff, Ruff format and MyPy green; coverage 71 percent.
+
 ## 0.5.4 - 2026-12-30
 
 - **Version:** 0.5.4

@@ -1,4 +1,23 @@
-# TSUN Inverter – Release-Hinweise
+# TSUN Inverter - Release-Hinweise
+
+## 0.5.5 - 2026-12-31
+
+- **Version:** 0.5.5
+- **Repository:** https://github.com/Ebenhoeh80/ha-tsun-inverter
+
+### Hauptänderungen
+
+- Cloud-Reconfigure bricht bei fehlgeschlagener Anlagenerkennung mit `invalid_auth`, `cannot_connect` oder `no_stations` ab und wiederholt die Anlagensuche, statt bei einem ohne Anlage übermittelten Formular einen `KeyError` auszulösen.
+- Nennleistungs-Sensor für MQTT-Proxy-Daten wiederhergestellt und für Cloud-Daten beibehalten.
+- Mindestversion Home Assistant auf 2026.6.0 angehoben (`RepairsFlowResult`) und Cloud-Login-Troubleshooting ausschließlich auf den Reauthentifizierungsablauf verwiesen.
+
+### Live-HAOS-Gate
+
+- Kandidaten-Readback auf dem Release-Kandidaten ausstehend.
+
+### Verifikation
+
+- Lokale Gates auf dem Release-Kandidaten: 90 Tests bestanden; Ruff, Ruff-Format und MyPy grün; Coverage 71 Prozent.
 
 ## 0.5.4 - 2026-12-30
 

@@ -6,6 +6,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+## 0.5.5 - 2026-12-31
+
 - Fixed the cloud reconfigure flow to abort with `invalid_auth`, `cannot_connect` or `no_stations` when station discovery fails, and to retry station lookup instead of raising `KeyError` when a submitted form has no plant.
 - Restored the rated-power sensor for MQTT proxy data while retaining it for cloud data.
 - Raised the minimum Home Assistant version to 2026.6.0 (`RepairsFlowResult`) and pointed cloud-login troubleshooting to the reauthentication flow only.
