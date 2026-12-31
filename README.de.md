@@ -33,7 +33,7 @@ Home-Assistant-Integration für TSUN-Gen3/Gen3+-Wechselrichter und Batterien. Si
 ## Voraussetzungen
 
 ### MQTT-Datenquelle
-- Home Assistant 2024.11.0 oder neuer (wegen `ConfigFlowResult` und Koordinator-Config-Entry)
+- Home Assistant 2026.6.0 oder neuer (wegen `RepairsFlowResult` im Cloud-Reparaturablauf)
 - Die MQTT-Integration von Home Assistant muss konfiguriert sein
 - Ein laufender TSUN-Gen3-Proxy, der seine Daten an denselben Broker veröffentlicht (Standard-Topic `tsun/<node_id>/<group>`)
 
@@ -63,7 +63,7 @@ Falls das Repository noch nicht im Katalog erscheint: **Marketplace → ⋮ → 
 https://github.com/Ebenhoeh80/ha-tsun-inverter
 ```
 
-### Home Assistant 2026.10 und älter
+### Home Assistant 2026.6 bis 2026.10
 
 1. HACS → **Integrationen** öffnen.
 2. Menü (⋮) → **Benutzerdefinierte Repositories**.
@@ -125,7 +125,7 @@ Die Entity-ID ist ein Beispiel. Verwende die tatsächliche Entity-ID unter **Ein
 ## Troubleshooting
 
 - **Keine Entitäten:** MQTT-Themen unter `tsun/#` prüfen oder Cloud-Anmeldung, Anlagenauswahl und Kontozugriff bestätigen.
-- **Cloud-Anmeldung schlägt fehl:** **Neu konfigurieren** oder den Reauth-Reparaturablauf verwenden und App-Zugangsdaten prüfen.
+- **Cloud-Anmeldung schlägt fehl:** den Reauth-Reparaturablauf verwenden und App-Zugangsdaten prüfen.
 - **Veraltete Werte:** Cloud-Abfrageintervall abwarten oder MQTT-Proxy und Broker-Verbindung prüfen.
 - **Doppelte Entitäten:** Proxy-MQTT-Discovery deaktivieren oder doppelte MQTT-Entitäten entfernen.
 - **Entfernte Entitäten nach dem Upgrade:** Die entfernten AT-Rate- und Zugriffsmodus-Entitäten können als verwaiste Einträge im Entity-Register verbleiben; diese unter **Einstellungen → Geräte & Dienste → Entitäten** manuell löschen.

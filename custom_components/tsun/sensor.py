@@ -15,9 +15,30 @@ from . import TsunConfigEntry
 from .const import CONF_DATA_SOURCE, DATA_SOURCE_CLOUD, DATA_SOURCE_MQTT
 from .coordinator import TsunCoordinator
 from .entity import TsunEntity
-from .parser import CLOUD_SENSOR_SUFFIXES, ENTITY_SPECS, EntitySpec, specs_for_node
+from .parser import (
+    CLOUD_ONLY_SENSOR_SUFFIXES,
+    CLOUD_SENSOR_SUFFIXES,
+    ENTITY_SPECS,
+    EntitySpec,
+    specs_for_node,
+)
 
 _PARALLEL_UPDATES = 0
+
+
+def sensor_specs_for_source(source: str) -> list[EntitySpec]:
+    """Return sensor specifications supported by the selected data source."""
+    if source == DATA_SOURCE_CLOUD:
+        return [
+            spec
+            for spec in ENTITY_SPECS
+            if spec.platform == "sensor" and spec.suffix in CLOUD_SENSOR_SUFFIXES
+        ]
+    return [
+        spec
+        for spec in ENTITY_SPECS
+        if spec.platform == "sensor" and spec.suffix not in CLOUD_ONLY_SENSOR_SUFFIXES
+    ]
 
 
 async def async_setup_entry(
@@ -28,16 +49,7 @@ async def async_setup_entry(
     """Erzeugt Sensoren für alle bekannten Knoten."""
     coordinator: TsunCoordinator = entry.runtime_data
     source = entry.data.get(CONF_DATA_SOURCE, DATA_SOURCE_MQTT)
-    specs = [
-        spec
-        for spec in ENTITY_SPECS
-        if spec.platform == "sensor"
-        and (
-            spec.suffix in CLOUD_SENSOR_SUFFIXES
-            if source == DATA_SOURCE_CLOUD
-            else spec.suffix not in CLOUD_SENSOR_SUFFIXES
-        )
-    ]
+    specs = sensor_specs_for_source(source)
     known_nodes: set[str] = set()
     known_cloud_entities: set[tuple[str, str]] = set()
 

@@ -26,7 +26,7 @@ Integración de Home Assistant para inversores y baterías TSUN Gen3/Gen3+. Admi
 ## Requisitos previos
 
 ### Fuente MQTT
-- Home Assistant 2024.11.0 o posterior (necesario por `ConfigFlowResult` y la entrada de configuración del coordinador)
+- Home Assistant 2026.6.0 o posterior (necesario por `RepairsFlowResult` en el flujo de reparación de la nube)
 - La integración MQTT de Home Assistant debe estar configurada
 - Un proxy TSUN Gen3 que publique sus datos en el mismo broker
 
@@ -97,7 +97,7 @@ La ID de entidad es un ejemplo; usa la ID real de **Configuración → Dispositi
 ## Solución de problemas
 
 - **No aparecen entidades:** verifica los topics MQTT `tsun/#` o el inicio de sesión cloud, la planta y el acceso a la cuenta.
-- **Se rechaza el acceso cloud:** usa Reconfigurar o el flujo de reautenticación.
+- **Se rechaza el acceso cloud:** usa el flujo de reautenticación.
 - **Valores obsoletos:** espera el intervalo cloud o revisa el proxy MQTT y el broker.
 - **Entidades duplicadas:** desactiva la detección MQTT del proxy.
 - **Entidades eliminadas tras la actualización:** las entidades eliminadas de tasa AT y modo de acceso pueden quedar como entradas huérfanas en el registro de entidades; elimínelas manualmente en **Configuración → Dispositivos y servicios → Entidades**.

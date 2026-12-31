@@ -26,7 +26,7 @@ Intégration Home Assistant pour les onduleurs et batteries TSUN Gen3/Gen3+. Ell
 ## Prérequis
 
 ### Source MQTT
-- Home Assistant 2024.11.0 ou version ultérieure (requis pour `ConfigFlowResult` et l'entrée de configuration du coordinateur)
+- Home Assistant 2026.6.0 ou version ultérieure (requis pour `RepairsFlowResult` dans le flux de réparation cloud)
 - L'intégration MQTT de Home Assistant doit être configurée
 - Un proxy TSUN Gen3 publiant ses données sur le même broker
 
@@ -97,7 +97,7 @@ L'identifiant d'entité est un exemple; utilisez celui affiché dans **Paramètr
 ## Dépannage
 
 - **Aucune entité :** vérifiez les topics MQTT `tsun/#` ou l'identification cloud, la station et l'accès au compte.
-- **Connexion cloud refusée :** utilisez Reconfigurer ou le flux de réauthentification.
+- **Connexion cloud refusée :** utilisez le flux de réauthentification.
 - **Valeurs obsolètes :** attendez l'intervalle cloud ou vérifiez le proxy MQTT et le broker.
 - **Entités en double :** désactivez la découverte MQTT du proxy.
 - **Entités supprimées après la mise à jour :** les entités supprimées de taux AT et de mode d'accès peuvent rester comme entrées orphelines dans le registre des entités ; supprimez-les manuellement dans **Paramètres → Appareils et services → Entités**.

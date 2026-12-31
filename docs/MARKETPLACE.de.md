@@ -35,7 +35,7 @@ Marketplace und HACS verwenden:
 - Kategorie: `energy.solar_batteries`;
 - Connectivity: `cloud` und `mqtt`;
 - IoT-Klasse: `cloud_polling`;
-- Mindestversion: Home Assistant 2024.11.0;
+- Mindestversion: Home Assistant 2026.6.0;
 - Release-Version identisch mit Manifest und Git-Tag.
 
 Der MQTT-Pfad bleibt rückwärtskompatibel. Zweck des Katalog-/Marketplace-Releases ist der rein lesende Cloud-Pfad.
