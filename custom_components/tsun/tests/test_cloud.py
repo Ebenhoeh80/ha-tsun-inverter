@@ -105,6 +105,36 @@ def test_password_hash_is_lowercase_sha256() -> None:
     assert hash_password("pw") == hashlib.sha256(b"pw").hexdigest()
 
 
+def test_malformed_stations_are_filtered() -> None:
+    session = FakeSession()
+
+    def malformed_request(method: str, url: str, **kwargs):
+        if "/station-s/station/query/list" in url:
+            return FakeResponse(
+                200,
+                {
+                    "data": [
+                        {"station": {"id": "bad", "name": "Bad"}},
+                        {"station": "not-a-dict"},
+                        {"station": {"id": 0, "name": "Zero"}},
+                        {"station": {"id": 123456, "name": "Valid"}},
+                        {},
+                    ]
+                },
+            )
+        return FakeResponse(200, {})
+
+    session.request = malformed_request  # type: ignore[method-assign]
+    api = TsunCloudApi(
+        cast(aiohttp.ClientSession, session),
+        "test@example.invalid",
+        "hash",
+    )
+    asyncio.run(api.login())
+    stations = asyncio.run(api.stations())
+    assert stations == [{"id": 123456, "name": "Valid"}]
+
+
 def test_login_and_station_discovery() -> None:
     session = FakeSession()
     api = TsunCloudApi(

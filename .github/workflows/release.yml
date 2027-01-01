@@ -28,6 +28,12 @@ jobs:
 
           with open("custom_components/tsun/manifest.json", encoding="utf-8") as handle:
               version = json.load(handle)["version"]
+          const = open("custom_components/tsun/const.py", encoding="utf-8").read()
+          if f'VERSION = "{version}"' not in const:
+              raise SystemExit("const.VERSION does not match manifest version")
+          changelog = open("CHANGELOG.md", encoding="utf-8").read()
+          if f"## {version} -" not in changelog and f"## [{version}]" not in changelog:
+              raise SystemExit("CHANGELOG.md has no section for release version")
 
           tag = os.environ["TAG"]
           if tag != f"v{version}":
@@ -48,6 +54,7 @@ jobs:
           (cd dist && zip -r ../tsun.zip . -x '**/__pycache__/**' '**/*.pyc' '**/.DS_Store')
           unzip -t tsun.zip
           unzip -l tsun.zip | grep -q "manifest.json"
+          sha256sum tsun.zip | awk '{print $1}' > tsun.zip.sha256
 
       - name: Extract release notes
         env:
@@ -74,8 +81,9 @@ jobs:
               )
 
           notes = match.group(1).strip() if match else "See CHANGELOG.md for release details."
+          sha = open("tsun.zip.sha256", encoding="ascii").read().strip()
           with open("release-notes.md", "w", encoding="utf-8") as handle:
-              handle.write(notes + "\n")
+              handle.write(notes + f"\n\nAsset SHA-256: `{sha}`\n")
           PY
 
       - name: Publish release and asset
@@ -88,4 +96,4 @@ jobs:
           else
             gh release create "$TAG" --notes-file release-notes.md
           fi
-          gh release upload "$TAG" tsun.zip --clobber
+          gh release upload "$TAG" tsun.zip tsun.zip.sha256 --clobber

@@ -1,5 +1,12 @@
 # TSUN Inverter - Release-Hinweise
 
+## 0.5.6 - 02.01.2027
+
+- **Version:** 0.5.6
+- **Hauptänderungen:** gehärtete Cloud-Anlagenprüfung, sichere Reconfigure-Intervalle, Legacy-Latest-Version-Fallback über Migration, Update-Plattform auch für Cloud-Einträge, finite MQTT-Werte und stale-Device-Schutz.
+- **Security:** keine Geräteschreib- oder MQTT-Publish-Pfade, kein Klartext-Passwortspeicher; SHA-256 bleibt ein vom Anbieter gefordertes API-Protokollfeld.
+- **Verifikation:** lokal Ruff, Format, MyPy und 97 Tests grün; Coverage 69 %.
+
 ## 0.5.5 - 2026-12-31
 
 - **Version:** 0.5.5

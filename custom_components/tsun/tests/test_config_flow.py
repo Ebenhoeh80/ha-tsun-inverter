@@ -213,6 +213,82 @@ def test_reauth_unknown_entry_bricht_ab() -> None:
     assert result["reason"] == "unknown_entry"
 
 
+def test_malformed_station_payload_reaches_no_stations_error() -> None:
+    """Malformed station rows must not raise KeyError in setup."""
+    flow = _flow()
+    flow.hass = MagicMock()
+    api = MagicMock()
+    api.login = AsyncMock()
+    api.stations = AsyncMock(return_value=[{"id": "bad"}, "not-a-dict", {"id": 0}])
+    flow.async_show_form.side_effect = lambda step_id, data_schema, **kwargs: {
+        "type": "form",
+        "step_id": step_id,
+        "data_schema": data_schema,
+        "errors": kwargs.get("errors", {}),
+    }
+    with (
+        patch(
+            "custom_components.tsun.config_flow.async_get_clientsession",
+            return_value=MagicMock(),
+        ),
+        patch(
+            "custom_components.tsun.config_flow.TsunCloudApi",
+            return_value=api,
+        ),
+    ):
+        result = asyncio.run(
+            TsunConfigFlow.async_step_cloud_credentials(
+                flow,
+                {
+                    CONF_USERNAME: "test@example.invalid",
+                    CONF_PASSWORD: "synthetic-password",
+                    CONF_SCAN_INTERVAL: 60,
+                },
+            )
+        )
+    assert result["type"] == "form"
+    assert result["errors"] == {"base": "no_stations"}
+
+
+def test_reconfigure_interval_fallback_clamps_malformed_legacy_value() -> None:
+    """Malformed stored intervals cannot crash reconfigure."""
+    entry = make_entry(
+        data={CONF_DATA_SOURCE: DATA_SOURCE_CLOUD, CONF_STATION_ID: 123},
+        options={CONF_SCAN_INTERVAL: "invalid"},
+    )
+    flow = MagicMock()
+    flow.context = {"entry_id": "entry1"}
+    flow.hass = MagicMock()
+    flow.hass.config_entries.async_get_entry.return_value = entry
+
+    api = MagicMock()
+    api.login = AsyncMock()
+    api.stations = AsyncMock(return_value=[{"id": 123, "name": "Test"}])
+    flow.async_show_form.side_effect = lambda step_id, data_schema, **kwargs: {
+        "type": "form",
+        "step_id": step_id,
+        "data_schema": data_schema,
+        "errors": kwargs.get("errors", {}),
+    }
+    with (
+        patch(
+            "custom_components.tsun.config_flow.TsunCloudApi",
+            return_value=api,
+        ),
+        patch(
+            "custom_components.tsun.config_flow.async_get_clientsession",
+            return_value=MagicMock(),
+        ),
+    ):
+        result = asyncio.run(TsunConfigFlow.async_step_reconfigure(flow, None))
+
+    assert result["type"] == "form"
+    schema = result["data_schema"]
+    assert schema is not None
+    key = next(k for k in schema.schema if str(k) == CONF_SCAN_INTERVAL)
+    assert key.default() == 60
+
+
 def test_reconfigure_unknown_entry_bricht_ab() -> None:
     """Eine unbekannte Reconfigure-ID wird nicht still übernommen."""
     flow = MagicMock()

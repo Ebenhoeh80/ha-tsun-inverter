@@ -2,6 +2,13 @@ Deutsche Fassung: [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 # TSUN Inverter - Release Notes
 
+## 0.5.6 - 2027-01-02
+
+- **Version:** 0.5.6
+- **Main changes:** hardened cloud station parsing, safe reconfigure intervals, legacy latest-version fallback migration, update platform for cloud entries, finite MQTT values and stale-device removal safeguards.
+- **Security:** no device writes, no MQTT publish, no plaintext credential storage; SHA-256 digest remains a vendor-required API protocol field.
+- **Verification:** local Ruff, format, MyPy and 97-test suite pass; coverage 69%.
+
 ## 0.5.5 - 2026-12-31
 
 - **Version:** 0.5.5

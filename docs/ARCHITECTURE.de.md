@@ -18,6 +18,7 @@ custom_components/tsun/
   parser.py         # Topic- und Entitätsmapping
   sensor.py         # Sensorplattform
   binary_sensor.py  # Konnektivitätsplattform
+  update.py         # Integrations-Update-Entität für MQTT- und Cloud-Einträge
   entity.py         # Gemeinsames Geräte- und Verfügbarkeitsmodell
   diagnostics.py    # Redigierte Diagnosedaten
   tests/            # Unit- und HA-Test-Suite

@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 
 ## Unreleased
 
+## 0.5.6 - 2027-01-02
+
+- Hardened shared cloud station parsing: malformed IDs/names no longer crash setup or reconfigure.
+- Cloud entries now load the integration update platform; MQTT behavior remains unchanged.
+- Preserved the legacy `latest_version` fallback through migration and corrected stale-device removal.
+- Rejected non-finite MQTT numeric values and unknown network statuses instead of assuming online.
+- Added station/interval/finite-value/stale-device regression coverage and updated API, architecture and security documentation.
+
 ## 0.5.5 - 2026-12-31
 
 - Fixed the cloud reconfigure flow to abort with `invalid_auth`, `cannot_connect` or `no_stations` when station discovery fails, and to retry station lookup instead of raising `KeyError` when a submitted form has no plant.

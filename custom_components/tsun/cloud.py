@@ -171,11 +171,26 @@ class TsunCloudApi:
         data = result.get("data")
         if not isinstance(data, list):
             return []
-        return [
-            item["station"]
-            for item in data
-            if isinstance(item, dict) and "station" in item
-        ]
+        stations: list[dict[str, Any]] = []
+        for item in data:
+            if not isinstance(item, dict):
+                continue
+            station = item.get("station")
+            if not isinstance(station, dict):
+                continue
+            try:
+                station_id = int(station["id"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if station_id <= 0:
+                continue
+            normalized = dict(station)
+            normalized["id"] = station_id
+            normalized["name"] = str(
+                station.get("name") or station.get("stationName") or ""
+            )
+            stations.append(normalized)
+        return stations
 
     async def current_flow(self, station_id: int) -> dict[str, Any]:
         now = datetime.now()

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import re
 from dataclasses import dataclass
 from typing import Any
@@ -581,7 +582,7 @@ def format_state(value: Any, spec: EntitySpec) -> str | int | float | None:
     if isinstance(value, bool):
         return int(value)
     if isinstance(value, (int, float)):
-        return value
+        return value if math.isfinite(value) else None
     text = str(value).strip()
     if not text:
         return None
@@ -590,5 +591,7 @@ def format_state(value: Any, spec: EntitySpec) -> str | int | float | None:
             number = float(text)
         except ValueError:
             return text
+        if not math.isfinite(number):
+            return None
         return int(number) if number.is_integer() else number
     return text

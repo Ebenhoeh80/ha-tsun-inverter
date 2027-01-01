@@ -94,7 +94,7 @@ installation and restart HA.
 | Sensor (cloud) | PV power, PV today/month/year/total, MPPT 1/2 power/voltage/current and generation, temperature, battery SOC/power, remaining energy, house consumption, grid power |
 | Sensor (diagnostic) | Software errors, blocked AT commands, MQTT counters |
 | Binary sensor | Online status |
-| Update | Known version of the integration |
+| Update | Known version of the integration (MQTT and cloud) |
 
 New nodes are detected automatically as soon as the proxy publishes data. At most 16 nodes are adopted;
 the configured node takes priority.

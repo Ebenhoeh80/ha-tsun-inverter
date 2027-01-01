@@ -107,6 +107,15 @@ def test_uebersetzungen_und_icons_sind_vollständig() -> None:
             assert spec.suffix in data["entity"][spec.platform], spec.suffix
 
 
+def test_non_finite_numeric_states_are_rejected() -> None:
+    """NaN and infinities must not enter sensor state."""
+    power = spec_for_key("pv_power")
+    assert power is not None
+    assert format_state(float("nan"), power) is None
+    assert format_state(float("inf"), power) is None
+    assert format_state("-inf", power) is None
+
+
 def test_remaining_energy_uses_valid_energy_state_class() -> None:
     """Remaining battery energy must not use HA's measurement state class."""
     spec = spec_for_key("remaining_energy")

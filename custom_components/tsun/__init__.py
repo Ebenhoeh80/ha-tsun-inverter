@@ -9,12 +9,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceEntry
 
 from .const import (
-    CONF_DATA_SOURCE,
-    CONF_LATEST_VERSION,
     CONF_MQTT_HOST,
     CONF_MQTT_PASSWORD,
     CONF_MQTT_USER,
-    DATA_SOURCE_CLOUD,
     DOMAIN,
     LOGGER,
     PLATFORMS,
@@ -27,8 +24,9 @@ _LOGGER = logging.getLogger(LOGGER)
 
 type TsunConfigEntry = ConfigEntry[TsunCoordinator]
 
-# Legacy-Schlüssel aus v0.1/v0.2, die heute nicht mehr benötigt werden.
-_LEGACY_KEYS = (CONF_MQTT_HOST, CONF_MQTT_USER, CONF_MQTT_PASSWORD, CONF_LATEST_VERSION)
+# Alte MQTT-Zugangsdaten aus v0.1/v0.2 entfernen; latest_version bleibt
+# als Offline-Fallback für die Update-Entität erhalten.
+_LEGACY_KEYS = (CONF_MQTT_HOST, CONF_MQTT_USER, CONF_MQTT_PASSWORD)
 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: TsunConfigEntry) -> bool:
@@ -58,12 +56,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: TsunConfigEntry) -> bool
     # HA-Empfehlung: Laufzeitdaten am Entry, nicht in hass.data (A-11).
     entry.runtime_data = coordinator
 
-    platforms = (
-        ("sensor", "binary_sensor")
-        if entry.data.get(CONF_DATA_SOURCE) == DATA_SOURCE_CLOUD
-        else PLATFORMS
-    )
-    await hass.config_entries.async_forward_entry_setups(entry, platforms)
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
 
     _LOGGER.info("TSUN Inverter %s initialisiert", entry.entry_id)
@@ -72,12 +65,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: TsunConfigEntry) -> bool
 
 async def async_unload_entry(hass: HomeAssistant, entry: TsunConfigEntry) -> bool:
     """Unload a config entry."""
-    platforms = (
-        ("sensor", "binary_sensor")
-        if entry.data.get(CONF_DATA_SOURCE) == DATA_SOURCE_CLOUD
-        else PLATFORMS
-    )
-    unloaded = await hass.config_entries.async_unload_platforms(entry, platforms)
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
         await entry.runtime_data.async_unload()
     return unloaded
@@ -98,11 +86,15 @@ async def async_remove_config_entry_device(
     Geräte entfernt werden (A-14).
     """
     coordinator = entry.runtime_data
-    active = discovered_nodes(coordinator.data, coordinator.configured_node)
+    active = {
+        sanitize(node)
+        for node in discovered_nodes(coordinator.data, coordinator.configured_node)
+        if not coordinator.is_stale(node)
+    }
     for identifier in device_entry.identifiers:
         if identifier[0] != DOMAIN:
             continue
-        if any(identifier[1] == sanitize(node) for node in active):
+        if identifier[1] in active:
             return False
     return True
 

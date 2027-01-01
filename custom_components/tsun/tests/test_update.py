@@ -8,7 +8,12 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 from homeassistant.components.update import UpdateDeviceClass
 
-from custom_components.tsun.const import CONF_LATEST_VERSION, PROXY_NODE, VERSION
+from custom_components.tsun.const import (
+    CONF_LATEST_VERSION,
+    PLATFORMS,
+    PROXY_NODE,
+    VERSION,
+)
 from custom_components.tsun.tests.helpers import make_coordinator, make_entry
 from custom_components.tsun.update import (
     ReleaseInfo,
@@ -34,6 +39,11 @@ def _entities(
         )
     )
     return entities
+
+
+def test_update_platform_is_in_both_sources() -> None:
+    """The integration-wide update entity remains available for MQTT and cloud."""
+    assert "update" in PLATFORMS
 
 
 def test_latest_version_nur_aus_altem_entry_data() -> None:
