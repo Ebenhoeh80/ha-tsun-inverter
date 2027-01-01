@@ -1,7 +1,7 @@
 # Home Assistant integration quality scale, status per rule.
 # Rules: https://developers.home-assistant.io/docs/quality_scale/
 # Status: done, todo, or exempt (exempt needs a reason).
-# Reviewed on 2026-12-31 against release 0.5.5. Update on every release.
+# Reviewed on 2027-01-02 against release 0.5.6. Update on every release.
 rules:
   # Bronze
   action-setup:
@@ -49,7 +49,7 @@ rules:
   reauthentication-flow: done
   test-coverage:
     status: todo
-    comment: The measured integration coverage is 71 percent; increase it before a Silver claim.
+    comment: The measured integration coverage is 69 percent in the Windows test environment; increase it before a Silver claim.
 
   # Gold
   devices: done

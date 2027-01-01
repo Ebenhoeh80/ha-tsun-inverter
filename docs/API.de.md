@@ -66,9 +66,11 @@ erneut an. Fehler werden als `TsunAuthError` beziehungsweise `TsunCloudError` be
 
 Die Anlagenliste erwartet Einträge unter `data[].station`. Relevante Felder:
 
-- `id`: Anlagen-ID;
+- `id`: positive ganzzahlige Anlagen-ID;
 - `name`: Anzeigename;
 - `networkStatus`: optionaler Anlagenstatus.
+
+Fehlstrukturierte Anlagenzeilen, fehlende IDs, nicht-positive IDs und nicht-Objekt-Einträge werden vor Einrichtung, Reconfigure und Polling ignoriert.
 
 ## Mapping des aktuellen Messflusses
 
@@ -86,7 +88,7 @@ Der Endpunkt liefert `stationCurrentDto`.
 | `remainingCapacity` | `remaining_energy` | kWh; Energy-Sensor-State-Class `total` |
 | `usePower` | `use_power` | W |
 | `wirePower` | `grid_power` | W |
-| `networkStatus` | `online` | boolesch |
+| `networkStatus` | `online` | boolesch oder `unknown` | Bekannte positive Werte gelten als online, `ALL_OFFLINE`/`OFFLINE`/`DISCONNECTED` als offline, unbekannte Zeichenketten bleiben unbekannt. |
 | `DV1` | `pv1_voltage` | V |
 | `DC1` | `pv1_current` | A |
 | `DP1` | `pv1_power` | W |

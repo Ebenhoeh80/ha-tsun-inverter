@@ -76,6 +76,8 @@ def test_release_workflow_baut_asset():
     assert "tsun.zip" in workflow
     assert "manifest.json" in workflow
     assert "rm -rf dist/tests" in workflow
+    assert "sha256sum tsun.zip" in workflow
+    assert "tsun.zip.sha256" in workflow
     assert "gh release upload" in workflow
 
 

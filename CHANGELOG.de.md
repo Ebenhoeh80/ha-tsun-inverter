@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+## 0.5.6 - 02.01.2027
+
+- Geteilte Cloud-Anlagendaten gehärtet: Malformierte IDs/Namen verursachen kein Setup-/Reconfigure-Fehler mehr.
+- Cloud-Einträge laden jetzt auch die Update-Plattform; MQTT bleibt unverändert.
+- Legacy-`latest_version`-Fallback bleibt durch Migration erhalten; stale Devices werden nur nach Alter entfernt.
+- Nicht-endliche MQTT-Zahlen und unbekannte Netzstatuswerte werden verworfen bzw. nicht als online angenommen.
+- Regressionsabdeckung für Stationen, Intervalle, finite Werte und stale Devices ergänzt; API-, Architektur- und Security-Doku aktualisiert.
+
 ## 0.5.5 - 2026-12-31
 
 - Cloud-Reconfigure-Flow bricht bei fehlgeschlagener Anlagenerkennung mit `invalid_auth`, `cannot_connect` oder `no_stations` ab und wiederholt die Anlagensuche, statt bei einem ohne Anlage übermittelten Formular einen `KeyError` auszulösen.

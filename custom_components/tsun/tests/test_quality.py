@@ -14,6 +14,7 @@ from custom_components.tsun.const import (
     CONF_MQTT_HOST,
     CONF_MQTT_PASSWORD,
     CONF_MQTT_USER,
+    DOMAIN,
     VERSION,
 )
 from custom_components.tsun.diagnostics import async_get_config_entry_diagnostics
@@ -56,6 +57,7 @@ def test_entitaet_nutzt_translation_key() -> None:
 def test_remove_device_nur_fuer_inaktive_knoten() -> None:
     """Die Registry darf aktive Geräte nicht löschen, verwaiste schon."""
     coordinator = make_coordinator(nodes=("inv_1",))
+    coordinator._last_seen["inv_1"] = time.monotonic()
     entry = make_entry(runtime_data=coordinator)
     device = MagicMock()
 
@@ -66,6 +68,22 @@ def test_remove_device_nur_fuer_inaktive_knoten() -> None:
     )
 
     device.identifiers = {("tsun", "alter_knoten")}
+    assert (
+        asyncio.run(async_remove_config_entry_device(MagicMock(), entry, device))
+        is True
+    )
+
+
+def test_remove_device_allowt_nur_stale_aktiven_knoten() -> None:
+    """Ein stale Knoten darf entfernt werden, ein aktueller nicht."""
+    import time
+
+    coordinator = make_coordinator(nodes=("inv_1",))
+    coordinator._last_seen["inv_1"] = time.monotonic() - 500
+    entry = make_entry(runtime_data=coordinator)
+    device = MagicMock()
+
+    device.identifiers = {(DOMAIN, "inv_1")}
     assert (
         asyncio.run(async_remove_config_entry_device(MagicMock(), entry, device))
         is True
@@ -108,4 +126,4 @@ def test_migration_entfernt_legacy_schluessel() -> None:
     )
     assert asyncio.run(async_migrate_entry(hass, entry)) is True
     new_data = hass.config_entries.async_update_entry.call_args.kwargs["data"]
-    assert new_data == {"node_id": "inv_1"}
+    assert new_data == {"node_id": "inv_1", CONF_LATEST_VERSION: "0.2.4"}

@@ -86,7 +86,7 @@ https://github.com/Ebenhoeh80/ha-tsun-inverter
 | Sensor (Cloud) | PV-Leistung, PV heute/Monat/Jahr/Gesamt, MPPT 1/2 Leistung/Spannung/Strom und Ertrag, Temperatur, Batterie-Ladestand/-leistung, Restenergie, Hausverbrauch, Netzleistung |
 | Sensor (Diagnose) | Softwarefehler, blockierte AT-Befehle, MQTT-Zähler |
 | Binärsensor | Online-Status |
-| Update | Bekannte Version der Integration |
+| Update | Bekannte Version der Integration (MQTT und Cloud) |
 
 Neue Knoten werden automatisch erkannt, sobald der Proxy Daten veröffentlicht. Es werden höchstens 16 Knoten übernommen; der konfigurierte Knoten hat Vorrang.
 

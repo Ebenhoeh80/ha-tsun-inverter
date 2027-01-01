@@ -67,9 +67,11 @@ mapped to `TsunCloudError`.
 
 The station list request sends a region object and expects a list under `data[].station`. Relevant fields:
 
-- `id`: station identifier;
+- `id`: positive integer station identifier;
 - `name`: display name;
 - `networkStatus`: optional station status.
+
+Malformed station rows, missing IDs, non-positive IDs and non-object entries are ignored before setup, reconfigure or polling.
 
 ## Current flow mapping
 
@@ -87,7 +89,7 @@ The integration reads `stationCurrentDto` from the current-flow endpoint.
 | `remainingCapacity` | `remaining_energy` | kWh; energy sensor state class `total` |
 | `usePower` | `use_power` | W |
 | `wirePower` | `grid_power` | W |
-| `networkStatus` | `online` | boolean |
+| `networkStatus` | `online` | boolean or `unknown` | Known positive values map to online, `ALL_OFFLINE`/`OFFLINE`/`DISCONNECTED` map to offline, and unknown strings remain unknown. |
 | `DV1` | `pv1_voltage` | V |
 | `DC1` | `pv1_current` | A |
 | `DP1` | `pv1_power` | W |

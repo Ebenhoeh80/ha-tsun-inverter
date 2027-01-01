@@ -174,11 +174,29 @@ class TsunCoordinator(DataUpdateCoordinator[DataT]):
         await self._cloud.login()
         stations = await self._cloud.stations()
         station_id = self.entry.data.get(CONF_STATION_ID)
-        if not stations:
-            raise ConfigEntryNotReady("Keine TSUN-Anlage im Konto gefunden")
+        valid_stations: list[dict[str, Any]] = []
+        for station in stations:
+            if not isinstance(station, dict):
+                continue
+            try:
+                station_id_value = int(station["id"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if station_id_value <= 0:
+                continue
+            valid_stations.append({**station, "id": station_id_value})
+        if not valid_stations:
+            raise ConfigEntryNotReady("Keine gültige TSUN-Anlage im Konto gefunden")
         if station_id is None:
-            station_id = int(stations[0]["id"])
-        if not any(int(station["id"]) == int(station_id) for station in stations):
+            station_id = int(valid_stations[0]["id"])
+        else:
+            try:
+                station_id = int(station_id)
+            except (TypeError, ValueError, OverflowError):
+                raise ConfigEntryNotReady(
+                    "Ungültige konfigurierte TSUN-Anlagen-ID"
+                ) from None
+        if not any(int(station["id"]) == station_id for station in valid_stations):
             raise ConfigEntryNotReady(
                 "Die konfigurierte TSUN-Anlage ist nicht verfügbar"
             )
@@ -194,9 +212,26 @@ class TsunCoordinator(DataUpdateCoordinator[DataT]):
         try:
             if station_id is None:
                 stations = await self._cloud.stations()
-                if not stations:
-                    raise UpdateFailed("Keine TSUN-Anlage im Konto gefunden")
-                station_id = int(stations[0]["id"])
+                valid_stations: list[dict[str, Any]] = []
+                for station in stations:
+                    if not isinstance(station, dict):
+                        continue
+                    try:
+                        station_id_value = int(station["id"])
+                    except (KeyError, TypeError, ValueError):
+                        continue
+                    if station_id_value > 0:
+                        valid_stations.append({**station, "id": station_id_value})
+                if not valid_stations:
+                    raise UpdateFailed("Keine gültige TSUN-Anlage im Konto gefunden")
+                station_id = int(valid_stations[0]["id"])
+            else:
+                try:
+                    station_id = int(station_id)
+                except (TypeError, ValueError, OverflowError):
+                    raise UpdateFailed(
+                        "Ungültige konfigurierte TSUN-Anlagen-ID"
+                    ) from None
 
             flow = await self._cloud.current_flow(int(station_id))
             now_mono = time.monotonic()
@@ -293,8 +328,14 @@ class TsunCoordinator(DataUpdateCoordinator[DataT]):
                 network_status
                 if isinstance(network_status, bool)
                 else (
-                    network_status != "ALL_OFFLINE"
+                    True
                     if isinstance(network_status, str)
+                    and network_status.upper()
+                    in {"NORMAL", "ONLINE", "CONNECTED", "ACTIVE", "PARTIAL"}
+                    else False
+                    if isinstance(network_status, str)
+                    and network_status.upper()
+                    in {"ALL_OFFLINE", "OFFLINE", "DISCONNECTED"}
                     else None
                 )
             ),

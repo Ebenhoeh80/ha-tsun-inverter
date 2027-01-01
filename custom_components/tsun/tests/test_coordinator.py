@@ -244,6 +244,32 @@ def test_cloud_update_normalisiert_pv_und_geraet() -> None:
     assert coordinator.last_seen("YTESTSERIAL001") is not None
 
 
+def test_cloud_unknown_network_status_is_not_assumed_online() -> None:
+    """Only known positive/negative status values set online."""
+
+    class _Cloud:
+        async def current_flow(self, station_id: int) -> dict[str, Any]:
+            return {"networkStatus": "UNVERIFIED_STATUS", "generationPower": 10}
+
+        async def devices(self, station_id: int) -> list[dict[str, Any]]:
+            return [{"deviceId": 4711, "deviceSn": "YTESTSERIAL001", "deviceType": 15}]
+
+        async def device_data(self, station_id: int, device_id: int) -> dict[str, Any]:
+            return {}
+
+        async def logger_info(self, device_id: int) -> list[dict[str, Any]]:
+            return []
+
+    coordinator = make_coordinator(nodes=())
+    coordinator.source = DATA_SOURCE_CLOUD
+    coordinator.entry = make_entry(
+        data={CONF_DATA_SOURCE: DATA_SOURCE_CLOUD, CONF_STATION_ID: 123456}
+    )
+    coordinator._cloud = cast(TsunCloudApi, _Cloud())
+    data = asyncio.run(coordinator._async_update_data())
+    assert data["YTESTSERIAL001"].get("online") is None
+
+
 def test_cloud_number_accepts_only_scalar_numbers() -> None:
     """Unbekannte Listen/Objekte und nicht-numerische Strings werden verworfen."""
     assert _cloud_number("10.5") == 10.5

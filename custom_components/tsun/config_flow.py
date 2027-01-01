@@ -42,6 +42,29 @@ from .const import (
 PASSWORD_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
 
+def _valid_stations(stations: Any) -> list[dict[str, Any]]:
+    """Validate and normalize station rows before setup/reconfigure uses IDs."""
+    if not isinstance(stations, list):
+        return []
+    valid: list[dict[str, Any]] = []
+    for station in stations:
+        if not isinstance(station, dict):
+            continue
+        try:
+            station_id = int(station["id"])
+        except (KeyError, TypeError, ValueError, OverflowError):
+            continue
+        if station_id <= 0:
+            continue
+        normalized = dict(station)
+        normalized["id"] = station_id
+        normalized["name"] = str(
+            station.get("name") or station.get("stationName") or ""
+        )
+        valid.append(normalized)
+    return valid
+
+
 class TsunConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
     """Behandelt den Konfigurationsablauf."""
 
@@ -101,6 +124,7 @@ class TsunConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[
             except TsunCloudError:
                 errors["base"] = "cannot_connect"
             else:
+                stations = _valid_stations(stations)
                 if not stations:
                     errors["base"] = "no_stations"
                 elif len(stations) == 1:
@@ -180,6 +204,7 @@ class TsunConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[
             except TsunCloudError:
                 errors["base"] = "cannot_connect"
             else:
+                stations = _valid_stations(stations)
                 station_id = entry.data.get(CONF_STATION_ID)
                 if not stations or (
                     station_id is not None
@@ -220,17 +245,33 @@ class TsunConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[
             username,
             password_hash,
         )
-        current_interval = int(
-            entry.options.get(
-                CONF_SCAN_INTERVAL,
-                entry.data.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
+        try:
+            current_interval = int(
+                entry.options.get(
+                    CONF_SCAN_INTERVAL,
+                    entry.data.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
+                )
             )
+        except (TypeError, ValueError, OverflowError):
+            current_interval = DEFAULT_SCAN_INTERVAL
+        current_interval = max(
+            MIN_SCAN_INTERVAL,
+            min(MAX_SCAN_INTERVAL, current_interval),
         )
         submitted_station_id: int | None = None
         scan_interval = current_interval
         if user_input is not None and user_input.get(CONF_STATION_ID) is not None:
-            submitted_station_id = int(user_input[CONF_STATION_ID])
-            scan_interval = int(user_input.get(CONF_SCAN_INTERVAL, current_interval))
+            try:
+                submitted_station_id = int(user_input[CONF_STATION_ID])
+                scan_interval = int(
+                    user_input.get(CONF_SCAN_INTERVAL, current_interval)
+                )
+            except (TypeError, ValueError, OverflowError):
+                return self.async_abort(reason="no_stations")
+            scan_interval = max(
+                MIN_SCAN_INTERVAL,
+                min(MAX_SCAN_INTERVAL, scan_interval),
+            )
 
         try:
             await api.login()
@@ -239,12 +280,19 @@ class TsunConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[
             return self.async_abort(reason="invalid_auth")
         except TsunCloudError:
             return self.async_abort(reason="cannot_connect")
+        stations = _valid_stations(stations)
         if not stations:
             return self.async_abort(reason="no_stations")
 
         if submitted_station_id is not None:
             station = next(
-                (item for item in stations if int(item["id"]) == submitted_station_id),
+                (
+                    item
+                    for item in stations
+                    if isinstance(item, dict)
+                    and str(item.get("id", "")).strip().isdigit()
+                    and int(item["id"]) == submitted_station_id
+                ),
                 None,
             )
             if station is None:
@@ -264,12 +312,19 @@ class TsunConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[
             await self.hass.config_entries.async_reload(entry.entry_id)
             return self.async_abort(reason="reconfigure_successful")
 
-        options = {
-            int(item["id"]): str(
-                item.get("name") or item.get("stationName") or item["id"]
+        options: dict[int, str] = {}
+        for item in stations:
+            if not isinstance(item, dict):
+                continue
+            try:
+                station_id = int(item["id"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if station_id <= 0:
+                continue
+            options[station_id] = str(
+                item.get("name") or item.get("stationName") or station_id
             )
-            for item in stations
-        }
         current_station = entry.data.get(CONF_STATION_ID)
         fields: dict[Any, Any] = {
             vol.Optional(
@@ -289,11 +344,20 @@ class TsunConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[
     async def async_step_cloud_station(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        stations = getattr(self, "_cloud_stations", [])
+        stations = _valid_stations(getattr(self, "_cloud_stations", []))
         if user_input is not None:
-            station_id = int(user_input[CONF_STATION_ID])
+            try:
+                station_id = int(user_input[CONF_STATION_ID])
+            except (TypeError, ValueError, OverflowError):
+                return self.async_abort(reason="no_stations")
             station = next(
-                (item for item in stations if int(item["id"]) == station_id),
+                (
+                    item
+                    for item in stations
+                    if isinstance(item, dict)
+                    and str(item.get("id", "")).strip().isdigit()
+                    and int(item["id"]) == station_id
+                ),
                 None,
             )
             if station is None:
@@ -318,12 +382,19 @@ class TsunConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[
                 },
             )
 
-        options = {
-            int(item["id"]): str(
-                item.get("name") or item.get("stationName") or item["id"]
+        options: dict[int, str] = {}
+        for item in stations:
+            if not isinstance(item, dict):
+                continue
+            try:
+                station_id = int(item["id"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if station_id <= 0:
+                continue
+            options[station_id] = str(
+                item.get("name") or item.get("stationName") or station_id
             )
-            for item in stations
-        }
         return self.async_show_form(
             step_id="cloud_station",
             data_schema=vol.Schema({vol.Required(CONF_STATION_ID): vol.In(options)}),
