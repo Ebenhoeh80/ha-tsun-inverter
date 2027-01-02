@@ -50,6 +50,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 
 - Live-HAOS-Nachweis am 2026-12-16: v0.5.2 löste zwei Warnklassen aus. Der post-patch 0.5.3-Readback lud einen realen Y-Serie-Wechselrichter-Entry, behielt 29 Entitäten, meldete PV-Leistung `31,1 W`, AC-Spannung `224,8 V` und Wechselrichterstatus `on`. Verbleibende Batterieenergie meldet jetzt `state_class=total`; weder die State-Class-Warnung noch die `DeviceInfo.serial_number`-Mutationswarnung trat in der Post-Patch-Protokollsuche erneut auf.
 
+### Fixed
+
+- Für die verbleibende Batterieenergie wird `state_class=total` statt einer mit `device_class=energy` inkompatiblen Mess-State-Class verwendet.
+- `serial_number` wird als `DeviceInfo`-Dataclass-Feld übergeben statt über veraltete dict-artige Mutation.
+
+### Tests
+
+- `requirements_test.txt` ergänzt für den verifizierten Python-3.14-/Home-Assistant-2026.11.2-Teststack. `habluetooth` ist für die pytest-HA-Fixture-Kompatibilität auf 9.0.0 gepinnt.
+
+### Verification
+
+- Live-HAOS-Nachweis am 2026-12-16: v0.5.2 lud einen realen Y-Serie-Wechselrichter-Entry, 29 Entitäten sowie PV-Leistung `8.5 W` und AC-Spannung `221.6 V`. Der Live-Lauf fand die beiden oben korrigierten Warnklassen.
+- Status 2026-12-20: Der Readback nach dem Patch ist in `0.5.3` auf `main` veröffentlicht (29 Entitäten, PV `31.1 W`, AC `224.8 V`, Zustand `on`; keine der beiden Warnungen erneut aufgetreten). Dieser lokale Dokumentationsbranch liegt vor diesem Changelog-Eintrag; siehe [Release-Status](docs/RELEASE_STATUS.de.md).
+
 ## 0.5.2 - 2026-12-16
 
 ### Added

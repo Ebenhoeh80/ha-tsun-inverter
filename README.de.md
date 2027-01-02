@@ -22,6 +22,36 @@
 
 Home-Assistant-Integration für TSUN-Gen3/Gen3+-Wechselrichter und Batterien. Sie unterstützt den lokalen [TSUN-Gen3-Proxy](https://github.com/s-allius/tsun-gen3-proxy) über MQTT und die TSUN-Smart-Cloud read-only. Die Integration stellt native PV-, Batterie- und Diagnoseentitäten bereit.
 
+## Schnellstart
+
+1. Integration über Marketplace oder HACS installieren und Home Assistant neu starten.
+2. **Einstellungen → Geräte & Dienste → Integration hinzufügen** öffnen und **TSUN Inverter** auswählen.
+3. Datenquelle **MQTT-Proxy** oder **TSUN-Smart-Cloud** wählen.
+4. Bei MQTT die Topics unter `tsun/#` prüfen; bei Cloud App-Zugangsdaten und Anlage auswählen.
+5. Das erzeugte Gerät öffnen und prüfen, ob PV-, Batterie-, Diagnose- oder Statusentitäten erscheinen.
+
+## Umfang und Grenzen
+
+Die Integration unterstützt lokale MQTT-Daten und read-only Cloud-Abfragen. Kein Modell-, Firmware- oder Proxy-Funktionssatz ist damit für jede Hardware garantiert. Number/Select sind derzeit lokale Merkwerte ohne bestätigten Wechselrichter-Schreibpfad. Firmware-Updates, Unlock und ferne Schreibkonfiguration gehören nicht zum unterstützten Umfang.
+
+## Sicherheit und Datenschutz
+
+- MQTT-Zugangsdaten und Topics lokal am Broker halten und einen öffentlichen Broker vermeiden.
+- Das Cloud-Anmeldepasswort wird vor Speicherung in Home Assistant als SHA-256-Hash verarbeitet.
+- Die Cloud-Kommunikation ist read-only; kein Unlock-, Firmware- oder Konfigurations-Schreibpfad wird bereitgestellt.
+- Kontodaten, Token, Seriennummern, Stations-IDs, private Broker-IP-Adressen und MQTT-Zugangsdaten vor öffentlichen Berichten entfernen.
+- Die Deinstallation löscht den Config-Entry, nicht Broker-, Proxy- oder Cloud-Konfigurationen.
+
+## Verifikation und Evidenz
+
+- **verified:** wiederholt oder unabhängig geprüft.
+- **measured:** Live-/Hardware-Messung mit Datum/Kontext.
+- **derived:** aus Beobachtungen berechnet oder abgeleitet.
+- **hypothesis:** plausibel, aber unbestätigt.
+- **unknown:** keine Evidenz; kein Kompatibilitätsversprechen.
+
+Unit-Tests und gepinnte Testwerkzeuge prüfen lokalen Code. Live-Cloud-, HAOS- und Firmware-/Modellkompatibilität bleiben separat zu verifizieren.
+
 ## Highlights
 
 | | |
@@ -135,13 +165,22 @@ Die Entity-ID ist ein Beispiel. Verwende die tatsächliche Entity-ID unter **Ein
 
 Die Integration unter **Einstellungen → Geräte & Dienste → Geräte** entfernen und den TSUN-Config-Entry löschen. Nach dem Entladen werden MQTT-Proxy-Themen nicht weiter konsumiert. Cloud-, MQTT- oder Gerätekonfigurationen werden nicht automatisch gelöscht.
 
-## Technische Dokumentation
+## Dokumentation
 
+- [Dokumentationsübersicht](docs/README.md)
 - [Cloud-API-Vertrag](docs/API.de.md)
 - [Architektur](docs/ARCHITECTURE.de.md)
 - [English API documentation](docs/API.md)
 - [English architecture documentation](docs/ARCHITECTURE.md)
 - [Marketplace- und HACS-Katalogaufnahme](docs/MARKETPLACE.de.md)
+- [Sicherheitsrichtlinie](SECURITY.md)
+- [Mitwirken](CONTRIBUTING.md)
+- [Support](SUPPORT.md)
+- [Changelog](CHANGELOG.de.md)
+
+## Mitwirken
+
+Siehe [CONTRIBUTING.md](CONTRIBUTING.md) und führe die gepinnten lokalen Prüfungen aus. Datenschutz- und Evidenzregeln gelten für Code, Tests, Logs und öffentliche Berichte.
 
 ## Entwicklung
 
@@ -190,6 +229,10 @@ Sponsoring ist freiwillig und begründet keinen Anspruch auf Support, Funktionen
 </a>
 
 </div>
+
+## Support
+
+Vorbereitung und Kanalregeln siehe [SUPPORT.md](SUPPORT.md). Sicherheitslücken privat gemäß [SECURITY.md](SECURITY.md) melden.
 
 ## Lizenz
 

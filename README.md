@@ -24,6 +24,25 @@ Home Assistant integration for TSUN Gen3/Gen3+ inverters and batteries. It suppo
 [TSUN Gen3 proxy](https://github.com/s-allius/tsun-gen3-proxy) via MQTT and the read-only TSUN Smart
 cloud API. It exposes native PV, battery and diagnostic entities.
 
+## Quick start
+
+1. Install the integration through the Marketplace/HACS instructions below and restart Home Assistant.
+2. Open **Settings → Devices & services → Add integration** and select **TSUN Inverter**.
+3. Choose **MQTT proxy** or **TSUN Smart cloud**.
+4. For MQTT, verify topics under `tsun/#`; for cloud, enter the app-account credentials and select the plant.
+5. Open the created device and confirm that the expected PV, battery, diagnostic or binary-sensor entities appear.
+
+## Requirements
+
+- Home Assistant 2024.11.0 or newer for the integration API used here.
+- MQTT source: configured MQTT integration, broker and a running proxy.
+- Cloud source: valid app account, visible plant/inverter and internet access to `pro.talent-monitoring.com`.
+- Network access must allow the proxy or Home Assistant to reach only the endpoints required for the selected source.
+
+## Scope and limits
+
+This integration provides local MQTT readings and read-only cloud data. It does not verify or promise every TSUN model, firmware or proxy feature. Number/Select entities are currently local remembered values and do not have a confirmed inverter-write effect. Firmware updates, unlock actions and remote configuration writes are outside the supported integration scope.
+
 ## Highlights
 
 | | |
@@ -141,17 +160,40 @@ The entity ID is an example; use the actual entity ID from **Settings → Device
 - **Duplicate entities:** disable proxy MQTT discovery or remove the duplicate MQTT entities.
 - **Removed entities after upgrading:** the removed AT rate and access-mode entities may remain as orphaned entries in the entity registry; delete them manually under **Settings → Devices & services → Entities**.
 
+## Security and privacy
+
+- MQTT credentials and proxy topics stay on the local broker; use authentication and private network access rather than a public broker.
+- Cloud login passwords are converted to a SHA-256 hash before storage in the Home Assistant config entry.
+- Cloud communication is read-only in this integration: no unlock, firmware update or remote configuration-write path is exposed.
+- Do not publish account data, tokens, serial numbers, MQTT credentials or private broker IP addresses. Remove identifiers from logs and screenshots before reporting issues.
+- Removal deletes the integration/config entry state but does not delete proxy, broker or cloud account configuration.
+
+## Verification and evidence
+
+Evidence labels distinguish public claims: `verified` means repeatedly or independently checked, `measured` means live or hardware observation, `derived` means calculated from observed values, `hypothesis` means unconfirmed and `unknown` means no evidence.
+
+Existing unit tests and the pinned test environment are verification evidence for local code behavior. Live cloud behavior, HAOS behavior and firmware/model compatibility must be checked separately; this README does not turn implementation presence into an assurance of all device support.
+
 ## Removal
 
 Remove the integration under **Settings → Devices & services → Devices**, then delete the TSUN config entry. MQTT proxy topics stop being consumed after the entry is unloaded. No cloud, MQTT or device configuration is deleted automatically.
 
-## Technical documentation
+## Documentation
 
+- [Documentation index](docs/README.md)
 - [Cloud API contract](docs/API.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [German API documentation](docs/API.de.md)
 - [German architecture documentation](docs/ARCHITECTURE.de.md)
 - [Marketplace and HACS catalog readiness](docs/MARKETPLACE.md)
+- [Security policy](SECURITY.md)
+- [Contributing](CONTRIBUTING.md)
+- [Support](SUPPORT.md)
+- [Changelog](CHANGELOG.md)
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md), keep changes focused and run the pinned local checks. Privacy and evidence rules apply to code, tests, logs and public reports.
 
 ## Development
 
@@ -207,6 +249,10 @@ contribution, however small, helps. Thank you! 🙏
 </a>
 
 </div>
+
+## Support
+
+For issue preparation and channel guidance, see [SUPPORT.md](SUPPORT.md). Vulnerabilities must be reported privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

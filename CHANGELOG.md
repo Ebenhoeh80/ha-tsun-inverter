@@ -50,6 +50,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 
 - Live HAOS evidence on 2026-12-16: v0.5.2 exposed two warning classes. The v0.5.3 post-patch readback loaded a real Y-series inverter entry, retained 29 entities, reported PV power `31.1 W`, AC voltage `224.8 V` and inverter state `on`. Remaining battery energy now reports `state_class=total`; neither the remaining-energy warning nor the `DeviceInfo.serial_number` dict-mutation warning recurred in the post-patch log search.
 
+### Fixed
+
+- Use `state_class=total` for the remaining-battery-energy sensor, which is not compatible with `measurement` for an energy device class.
+
+### Tests
+
+- Added `requirements_test.txt` for the verified Python 3.14 / Home Assistant 2026.11.2 test stack. `habluetooth` is pinned to 9.0.0 for pytest-HA fixture compatibility.
+- Pass `serial_number` through the `DeviceInfo` dataclass constructor instead of deprecated dict-like mutation.
+
+### Verification
+
+- Live HAOS evidence on 2026-12-16: v0.5.2 loaded a real Y-series inverter entry, exposed 29 entities and reported PV power `8.5 W` and AC voltage `221.6 V`. The live run identified the two fixed warning classes above.
+- Status 2026-12-20: the post-patch readback has been published in `0.5.3` on `main` (29 entities, PV `31.1 W`, AC `224.8 V`, state `on`; neither warning recurred). This local documentation branch predates that changelog entry; see [release status](docs/RELEASE_STATUS.md).
+
 ## 0.5.2 - 2026-12-16
 
 ### Added
