@@ -18,14 +18,16 @@
       "reauth_confirm": {
         "title": "Renew TSUN Smart login",
         "description": "Enter the current app password. The integration keeps only a SHA-256 hash.",
-        "data": { "password": "Password" }
+        "data": {
+          "password": "[%key:component::tsun::config::step::cloud_credentials::data::password%]"
+        }
       },
       "reconfigure": {
         "title": "Reconfigure TSUN Smart",
         "description": "Choose another plant or change the cloud polling interval.",
         "data": {
-          "station_id": "Plant",
-          "scan_interval": "Polling interval (seconds)"
+          "station_id": "[%key:component::tsun::config::step::cloud_station::data::station_id%]",
+          "scan_interval": "[%key:component::tsun::config::step::cloud_credentials::data::scan_interval%]"
         }
       },
       "cloud_station": {
@@ -35,10 +37,10 @@
       }
     },
     "error": {
-      "invalid_auth": "The TSUN cloud rejected the login. Check username and password.",
-      "cannot_connect": "The TSUN cloud could not be reached.",
-      "no_stations": "No TSUN plants were found in this account.",
-      "cloud_error": "The TSUN cloud returned an unexpected error."
+      "invalid_auth": "[%key:component::tsun::config::abort::invalid_auth%]",
+      "cannot_connect": "[%key:component::tsun::config::abort::cannot_connect%]",
+      "no_stations": "[%key:component::tsun::config::abort::no_stations%]",
+      "cloud_error": "[%key:component::tsun::config::abort::cloud_error%]"
     },
     "abort": {
       "already_configured": "TSUN Inverter is already set up.",
