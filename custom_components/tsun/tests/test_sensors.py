@@ -1,7 +1,5 @@
 """Tests für die Entitätszuordnung der TSUN-Integration (ohne HA-Laufzeit)."""
 
-from homeassistant.helpers.device_registry import DeviceInfo
-
 from custom_components.tsun.const import DATA_SOURCE_CLOUD, DATA_SOURCE_MQTT
 from custom_components.tsun.parser import (
     CLOUD_ONLY_SENSOR_SUFFIXES,
@@ -140,8 +138,7 @@ def test_device_info_serial_number_uses_dataclass_field() -> None:
     spec = spec_for_key("pv_power")
     assert spec is not None
     sensor = TsunSensor(coordinator, "entry1", "Y001994E0210012F", spec)
-    assert isinstance(sensor._attr_device_info, DeviceInfo)
-    assert sensor._attr_device_info.serial_number == "Y001994E0210012F"
+    assert sensor._attr_device_info["serial_number"] == "Y001994E0210012F"
 
 
 def test_device_info_placeholder_serial_number_is_ignored() -> None:
@@ -150,8 +147,7 @@ def test_device_info_placeholder_serial_number_is_ignored() -> None:
     spec = spec_for_key("pv_power")
     assert spec is not None
     sensor = TsunSensor(coordinator, "entry1", "inv_1", spec)
-    assert isinstance(sensor._attr_device_info, DeviceInfo)
-    assert sensor._attr_device_info.serial_number is None
+    assert sensor._attr_device_info.get("serial_number") is None
 
 
 def test_repair_translation_is_present_in_all_languages() -> None:

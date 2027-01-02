@@ -23,6 +23,35 @@
 Integración de Home Assistant para inversores y baterías TSUN Gen3/Gen3+. Admite el
 [proxy TSUN Gen3](https://github.com/s-allius/tsun-gen3-proxy) local mediante MQTT y la API de TSUN Smart en modo solo lectura.
 
+## Inicio rápido
+
+1. Instala la integración mediante Marketplace/HACS y reinicia Home Assistant.
+2. Abre **Configuración → Dispositivos y servicios → Añadir integración** y elige **TSUN Inverter**.
+3. Selecciona **Proxy MQTT** o **Nube TSUN Smart**.
+4. Para MQTT verifica `tsun/#`; para la nube introduce las credenciales y selecciona la planta.
+5. Abre el dispositivo creado y confirma las entidades PV, batería, diagnóstico o estado.
+
+## Alcance y límites
+
+La integración proporciona datos MQTT locales y datos cloud de solo lectura. No garantiza todos los modelos, firmware o funciones del proxy. Number/Select son valores locales y no tienen efecto confirmado sobre el inversor. No se ofrecen desbloqueos, actualizaciones ni escritura remota.
+
+## Seguridad y privacidad
+
+- Mantén las credenciales MQTT en un broker privado autenticado; evita brokers públicos.
+- La contraseña cloud se convierte en una huella SHA-256 antes de almacenarse.
+- No se expone ningún desbloqueo, actualización ni escritura de configuración.
+- Redacta cuentas, tokens, seriales, IDs de planta, IP privadas y credenciales MQTT de los informes públicos.
+
+## Verificación y evidencia
+
+- **verified**: comprobado repetidamente o de forma independiente.
+- **measured**: observado en directo o con hardware y fechado.
+- **derived**: calculado a partir de datos observados.
+- **hypothesis**: plausible, no confirmado.
+- **unknown**: sin evidencia.
+
+Las pruebas unitarias verifican el código local. La compatibilidad live cloud, HAOS, firmware y hardware debe verificarse por separado.
+
 ## Requisitos previos
 
 ### Fuente MQTT
@@ -106,6 +135,16 @@ La ID de entidad es un ejemplo; usa la ID real de **Configuración → Dispositi
 
 Elimina la integración en **Configuración → Dispositivos y servicios** y elimina su config entry. No se elimina automáticamente ninguna cuenta cloud, broker o dispositivo.
 
+## Documentación
+
+- [Índice de documentación](docs/README.md)
+- [Contrato API cloud](docs/API.md)
+- [Arquitectura](docs/ARCHITECTURE.md)
+- [Seguridad](SECURITY.md)
+- [Contribuir](CONTRIBUTING.md)
+- [Soporte](SUPPORT.md)
+- [Registro de cambios](CHANGELOG.md)
+
 ## Desarrollo
 
 Las comprobaciones locales y la CI de GitHub usan las mismas herramientas fijadas (Ruff 0.17.6, MyPy 2.4.1, pytest 9.0.3, Home Assistant 2026.11.2). Home Assistant 2026.11 requiere Python ≥ 3.14.2. El `pyproject.toml` raíz contiene las reglas de Ruff, las opciones de formato y `asyncio_mode = "auto"` para `pytest-homeassistant`.
@@ -153,6 +192,10 @@ El patrocinio es voluntario y no da derecho a soporte, funciones ni tiempos de r
 </a>
 
 </div>
+
+## Soporte
+
+Consulta [SUPPORT.md](SUPPORT.md). Reporta vulnerabilidades de forma privada mediante [SECURITY.md](SECURITY.md).
 
 ## Licencia
 
