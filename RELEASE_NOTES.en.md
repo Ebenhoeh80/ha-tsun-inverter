@@ -8,7 +8,8 @@ Deutsche Fassung: [RELEASE_NOTES.md](RELEASE_NOTES.md).
 - **Main changes:** bounded MQTT payload/heartbeat memory, transient cloud retries, reauth propagation for detail endpoints, separate cloud inverter nodes, entry-scoped diagnostics pseudonyms and stricter numeric validation.
 - **Security:** no device writes or MQTT publish; stale logs use pseudonyms and cloud node growth is capped at 16.
 - **Verification:** 111 tests pass locally; coverage 71 percent; Ruff, Ruff format and MyPy pass.
-- **Release gremium:** Integration/Architecture conditional GO after the final commit; Live/HAOS readback pending; Security/API GO for the prioritized blockers; Overall status DRAFT until live deployment and Readback complete.
+- **Live HAOS gate:** Snapshot `0694edd3` completed successfully; manifest readback is `0.5.7`; config entry is `loaded`; Config Check is valid; 18/18 text runtime files match the repository; PV `9.1 W`, MPPT 1 `3.2 W`, MPPT 2 `8.0 W`, AC voltage `219.0 V`, rated power `800 W` and online state `on` were read back. No TSUN runtime error recurred.
+- **Release gremium:** Integration/Architecture GO; Live/HAOS GO for readback and rollback; Security/API GO for prioritized blockers; Overall status GO for v0.5.7 as a read-only integration hardening release.
 
 ## 0.5.6 - 2027-01-02
 
