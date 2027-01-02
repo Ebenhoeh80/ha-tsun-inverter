@@ -11,6 +11,7 @@ All notable changes to this project will be documented in this file.
 - Mehrere Cloud-Wechselrichter als separate Knoten, eintragsbezogene Diagnostics-Pseudonyme und strengere numerische Prüfung ergänzt.
 - Malformed Reauth-Anlagen-ID, große Ganzzahlen, Heartbeat-Lifecycle und Proxy-only-Sensor-Regressionsabdeckung ergänzt.
 - Verifikation: 111 Tests, Coverage 71 %, Ruff und MyPy grün.
+- Live-HAOS-Gate: Snapshot `0694edd3`, Manifest `0.5.7`, Config Entry geladen, 18/18 Text-Laufzeitdateien identisch, PV/MPPT/Online-Werte gelesen, kein TSUN-Runtimefehler erneut aufgetreten.
 
 ## 0.5.6 - 02.01.2027
 

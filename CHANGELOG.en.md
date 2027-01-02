@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 - Added multiple cloud-inverter nodes, entry-scoped diagnostics pseudonyms and stricter numeric/sensor validation.
 - Added malformed reauth station-ID, large-integer, heartbeat lifecycle and proxy-only sensor regression coverage.
 - Verification: 111 tests pass, coverage 71 percent, Ruff and MyPy pass.
+- Live HAOS gate: snapshot `0694edd3`, manifest `0.5.7`, config entry loaded, 18/18 text runtime files matched, PV/MPPT/online values read back, no TSUN runtime error recurred.
 
 ## 0.5.6 - 2027-01-02
 

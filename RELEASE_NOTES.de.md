@@ -6,7 +6,8 @@
 - **Hauptänderungen:** begrenzte MQTT-Payload-/Heartbeat-Speichernutzung, transiente Cloud-Retrys, Reauth-Weiterleitung aus Detailabfragen, separate Cloud-Wechselrichterknoten, eintragsbezogene Diagnostics-Pseudonyme und strengere numerische Prüfung.
 - **Security:** keine Geräteschreib- oder MQTT-Publish-Pfade; Stale-Logs verwenden Pseudonyme und Cloud-Knotenwachstum ist auf 16 begrenzt.
 - **Verifikation:** 111 Tests lokal bestanden; Coverage 71 %; Ruff, Ruff-Format und MyPy grün.
-- **Release-Gremium:** Integration/Architektur bedingtes GO nach dem finalen Commit; Live-/HAOS-Readback ausstehend; Security/API-GO für die priorisierten Blocker; Gesamtstatus ENTWURF bis Live-Deployment und Readback abgeschlossen sind.
+- **Live-HAOS-Gate:** Snapshot `0694edd3` erfolgreich; Manifest-Readback `0.5.7`; Config Entry `loaded`; Config Check gültig; 18/18 Text-Laufzeitdateien stimmen mit dem Repository überein; PV `9,1 W`, MPPT 1 `3,2 W`, MPPT 2 `8,0 W`, AC-Spannung `219,0 V`, Nennleistung `800 W` und Online-Status `on` gelesen. Kein TSUN-Runtimefehler erneut aufgetreten.
+- **Release-Gremium:** Integration/Architektur GO; Live/HAOS GO für Readback und Rollback; Security/API-GO für priorisierte Blocker; Gesamtstatus GO für v0.5.7 als rein lesende Härtungsrelease.
 
 ## 0.5.6 - 02.01.2027
 
