@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+## 0.5.7 - 02.01.2027
+
+- MQTT-Payloads begrenzen, fremde Knoten-Speicherpfade absichern und stale Knoten einmalig loggen.
+- Wiederholungsversuche bei transienten Cloud-Login-/Requestfehlern und Reauth-Weiterleitung aus Detailabfragen ergänzt.
+- Mehrere Cloud-Wechselrichter als separate Knoten, eintragsbezogene Diagnostics-Pseudonyme und strengere numerische Prüfung ergänzt.
+- Malformed Reauth-Anlagen-ID, große Ganzzahlen, Heartbeat-Lifecycle und Proxy-only-Sensor-Regressionsabdeckung ergänzt.
+- Verifikation: 111 Tests, Coverage 71 %, Ruff und MyPy grün.
+
 ## 0.5.6 - 02.01.2027
 
 - Geteilte Cloud-Anlagendaten gehärtet: Malformierte IDs/Namen verursachen kein Setup-/Reconfigure-Fehler mehr.

@@ -6,6 +6,14 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+## 0.5.7 - 2027-01-02
+
+- Added bounded MQTT payload handling, one-time stale-node logging and memory-safe heartbeat tracking.
+- Added transient cloud login/request retries and reauthentication propagation for detail endpoints.
+- Added multiple cloud-inverter nodes, entry-scoped diagnostics pseudonyms and stricter numeric/sensor validation.
+- Added malformed reauth station-ID and proxy-only sensor regression coverage.
+- Verification: 111 tests pass, coverage 71 percent, Ruff and MyPy pass.
+
 ## 0.5.6 - 2027-01-02
 
 - Hardened shared cloud station parsing: malformed IDs/names no longer crash setup or reconfigure.

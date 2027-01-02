@@ -250,6 +250,52 @@ def test_malformed_station_payload_reaches_no_stations_error() -> None:
     assert result["errors"] == {"base": "no_stations"}
 
 
+def test_reauth_malformed_station_id_returns_no_stations() -> None:
+    """A malformed stored station ID must not raise during reauthentication."""
+    entry = make_entry(
+        data={
+            CONF_DATA_SOURCE: DATA_SOURCE_CLOUD,
+            CONF_USERNAME: "test@example.invalid",
+            CONF_PASSWORD_HASH: "hash",
+            CONF_STATION_ID: "bad",
+        },
+        options={},
+    )
+    flow = MagicMock()
+    flow.context = {"entry_id": "entry1"}
+    flow.hass = MagicMock()
+    flow.hass.config_entries.async_get_entry.return_value = entry
+    flow.async_show_form.side_effect = lambda step_id, data_schema, **kwargs: {
+        "type": "form",
+        "step_id": step_id,
+        "data_schema": data_schema,
+        "errors": kwargs.get("errors", {}),
+    }
+
+    api = MagicMock()
+    api.login = AsyncMock()
+    api.stations = AsyncMock(return_value=[{"id": 123456, "name": "Test"}])
+    with (
+        patch(
+            "custom_components.tsun.config_flow.TsunCloudApi",
+            return_value=api,
+        ),
+        patch(
+            "custom_components.tsun.config_flow.async_get_clientsession",
+            return_value=MagicMock(),
+        ),
+    ):
+        result = asyncio.run(
+            TsunConfigFlow.async_step_reauth_confirm(
+                flow,
+                {CONF_PASSWORD: "synthetic-password"},
+            )
+        )
+
+    assert result["type"] == "form"
+    assert result["errors"] == {"base": "no_stations"}
+
+
 def test_reconfigure_interval_fallback_clamps_malformed_legacy_value() -> None:
     """Malformed stored intervals cannot crash reconfigure."""
     entry = make_entry(

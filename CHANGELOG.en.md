@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/en/).
 
 ## Unreleased
 
+## 0.5.7 - 2027-01-02
+
+- Added bounded MQTT payload handling, one-time stale-node logging and memory-safe heartbeat tracking.
+- Added transient cloud login/request retries and reauthentication propagation for detail endpoints.
+- Added multiple cloud-inverter nodes, entry-scoped diagnostics pseudonyms and stricter numeric/sensor validation.
+- Added malformed reauth station-ID, large-integer, heartbeat lifecycle and proxy-only sensor regression coverage.
+- Verification: 111 tests pass, coverage 71 percent, Ruff and MyPy pass.
+
 ## 0.5.6 - 2027-01-02
 
 - Hardened shared cloud station parsing: malformed IDs/names no longer crash setup or reconfigure.

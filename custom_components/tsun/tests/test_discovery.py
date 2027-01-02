@@ -48,7 +48,11 @@ def test_proxy_nur_diagnose_sensoren():
     assert "total_generation_today" not in proxy_suffixes
 
 
-def test_wechselrichter_bekommt_alle_spezifikationen():
-    """Für echte Knoten bleibt die Entitätsauswahl unverändert."""
+def test_wechselrichter_bekommt_keine_proxy_diagnosespezifikationen():
+    """Real inverter nodes must not receive proxy-only diagnostic sensors."""
     specs = [spec for spec in ENTITY_SPECS if spec.platform == "sensor"]
-    assert specs_for_node(specs, "inv_1") == specs
+    suffixes = {spec.suffix for spec in specs_for_node(specs, "inv_1")}
+    assert "rated_power" in suffixes
+    assert "pv_power" in suffixes
+    assert "sw_exception" not in suffixes
+    assert "at_command_blocked" not in suffixes

@@ -206,10 +206,23 @@ class TsunConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[
             else:
                 stations = _valid_stations(stations)
                 station_id = entry.data.get(CONF_STATION_ID)
-                if not stations or (
-                    station_id is not None
-                    and not any(
-                        int(station["id"]) == int(station_id) for station in stations
+                invalid_station_id = False
+                try:
+                    normalized_station_id = (
+                        int(station_id) if station_id is not None else None
+                    )
+                except (TypeError, ValueError, OverflowError):
+                    normalized_station_id = None
+                    invalid_station_id = True
+                if (
+                    not stations
+                    or invalid_station_id
+                    or (
+                        normalized_station_id is not None
+                        and not any(
+                            int(station["id"]) == normalized_station_id
+                            for station in stations
+                        )
                     )
                 ):
                     errors["base"] = "no_stations"

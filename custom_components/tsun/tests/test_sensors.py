@@ -8,6 +8,7 @@ from custom_components.tsun.parser import (
     CLOUD_SENSOR_SUFFIXES,
     ENTITY_SPECS,
     device_info,
+    extract_values,
     format_state,
     spec_for_key,
     unique_id,
@@ -61,6 +62,7 @@ def test_format_state_numerisch_und_binaer():
     assert format_state(800.0, power) == 800.0
     assert format_state("7.5", power) == 7.5
     assert format_state("800", power) == 800
+    assert format_state("n/a", power) is None
     assert isinstance(format_state("7.5", power), float)
     assert format_state(True, online) == "on"
     assert format_state("offline", online) == "off"
@@ -114,6 +116,15 @@ def test_non_finite_numeric_states_are_rejected() -> None:
     assert format_state(float("nan"), power) is None
     assert format_state(float("inf"), power) is None
     assert format_state("-inf", power) is None
+    assert format_state(10**400, power) is None
+
+
+def test_oversized_mqtt_payload_is_rejected() -> None:
+    """A hostile MQTT payload cannot trigger a large JSON allocation."""
+    from custom_components.tsun.const import MAX_PAYLOAD_SIZE
+
+    assert extract_values("x" * (MAX_PAYLOAD_SIZE + 1)) == {}
+    assert extract_values(b"x" * (MAX_PAYLOAD_SIZE + 1)) == {}
 
 
 def test_remaining_energy_uses_valid_energy_state_class() -> None:

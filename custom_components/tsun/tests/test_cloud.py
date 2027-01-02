@@ -11,6 +11,7 @@ import aiohttp
 from custom_components.tsun.cloud import (
     TsunAuthError,
     TsunCloudApi,
+    TsunCloudError,
     hash_password,
 )
 
@@ -165,6 +166,78 @@ def test_current_flow_and_devices_are_read() -> None:
 
     assert flow["generationPower"] == 10.8
     assert devices[0]["deviceSn"] == "YTESTSERIAL001"
+
+
+def test_login_rejects_non_string_access_token() -> None:
+    session = FakeSession()
+
+    def malformed_post(url: str, **kwargs):
+        return FakeResponse(
+            200,
+            {"access_token": 123456, "refresh_token": "TEST", "expires_in": 3600},
+        )
+
+    session.post = malformed_post  # type: ignore[method-assign]
+    api = TsunCloudApi(
+        cast(aiohttp.ClientSession, session),
+        "test@example.invalid",
+        "hash",
+    )
+    try:
+        asyncio.run(api.login())
+    except TsunCloudError:
+        return
+    raise AssertionError("TsunCloudError expected")
+
+
+def test_login_retries_transient_server_errors() -> None:
+    session = FakeSession()
+    attempts = 0
+
+    def retrying_post(url: str, **kwargs):
+        nonlocal attempts
+        attempts += 1
+        if attempts < 3:
+            return FakeResponse(503, {"error": "unavailable"})
+        return FakeResponse(
+            200,
+            {
+                "access_token": "TEST_TOKEN",
+                "refresh_token": "TEST_REFRESH",
+                "expires_in": 3600,
+            },
+        )
+
+    session.post = retrying_post  # type: ignore[method-assign]
+    api = TsunCloudApi(
+        cast(aiohttp.ClientSession, session),
+        "test@example.invalid",
+        "hash",
+    )
+    asyncio.run(api.login())
+    assert attempts == 3
+
+
+def test_request_retries_transient_server_errors() -> None:
+    session = FakeSession()
+    attempts = 0
+
+    def retrying_request(method: str, url: str, **kwargs):
+        nonlocal attempts
+        attempts += 1
+        if attempts < 3:
+            return FakeResponse(503, {"error": "unavailable"})
+        return FakeResponse(200, {"data": []})
+
+    session.request = retrying_request  # type: ignore[method-assign]
+    api = TsunCloudApi(
+        cast(aiohttp.ClientSession, session),
+        "test@example.invalid",
+        "hash",
+    )
+    asyncio.run(api.login())
+    assert asyncio.run(api.devices(123456)) == []
+    assert attempts == 3
 
 
 def test_auth_rejection_is_typed() -> None:

@@ -23,6 +23,7 @@ from .const import (
     LOGGER,
     MAX_NODES,
     MAX_PAYLOAD_DEPTH,
+    MAX_PAYLOAD_SIZE,
     PROXY_NODE,
     STATE_CLASS_MEASUREMENT,
     STATE_CLASS_TOTAL,
@@ -463,8 +464,14 @@ def extract_values(payload: bytes | bytearray | str) -> dict[str, Any]:
     anhand der Topic-Gruppe.
     """
     if isinstance(payload, (bytes, bytearray)):
+        if len(payload) > MAX_PAYLOAD_SIZE:
+            _LOGGER.warning("MQTT-Payload wird wegen Größe ignoriert")
+            return {}
         text = payload.decode("utf-8", errors="replace")
     else:
+        if len(payload.encode("utf-8")) > MAX_PAYLOAD_SIZE:
+            _LOGGER.warning("MQTT-Payload wird wegen Größe ignoriert")
+            return {}
         text = payload
 
     text = text.strip()
@@ -540,9 +547,14 @@ def specs_for_node(specs: list[EntitySpec], node_id: str) -> list[EntitySpec]:
     Der Upstream veröffentlicht unter `proxy` nur Diagnosewerte. Dort dürfen
     keine Wechselrichter-Summen und keine Steuerungsbefehle erzeugt werden.
     """
-    if node_id != PROXY_NODE:
-        return specs
-    return [spec for spec in specs if not spec.groups or PROXY_NODE in spec.groups]
+    if node_id == PROXY_NODE:
+        proxy_counter_suffixes = {"mqtt_published", "mqtt_received"}
+        return [
+            spec
+            for spec in specs
+            if PROXY_NODE in spec.groups or spec.suffix in proxy_counter_suffixes
+        ]
+    return [spec for spec in specs if PROXY_NODE not in spec.groups]
 
 
 def unique_id(entry_id: str, node_id: str, spec: EntitySpec) -> str:
@@ -581,7 +593,13 @@ def format_state(value: Any, spec: EntitySpec) -> str | int | float | None:
         return None
     if isinstance(value, bool):
         return int(value)
-    if isinstance(value, (int, float)):
+    if isinstance(value, int):
+        try:
+            finite = math.isfinite(float(value))
+        except (OverflowError, ValueError):
+            return None
+        return value if finite else None
+    if isinstance(value, float):
         return value if math.isfinite(value) else None
     text = str(value).strip()
     if not text:
@@ -589,7 +607,9 @@ def format_state(value: Any, spec: EntitySpec) -> str | int | float | None:
     if spec.platform == "sensor":
         try:
             number = float(text)
-        except ValueError:
+        except (ValueError, OverflowError):
+            if spec.unit or spec.device_class:
+                return None
             return text
         if not math.isfinite(number):
             return None

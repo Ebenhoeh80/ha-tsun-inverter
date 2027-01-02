@@ -3,14 +3,15 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import time
 from datetime import timedelta
 from typing import Any, cast
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 
-from custom_components.tsun.cloud import TsunCloudApi
+from custom_components.tsun.cloud import TsunAuthError, TsunCloudApi
 from custom_components.tsun.const import (
     CONF_DATA_SOURCE,
     CONF_SCAN_INTERVAL,
@@ -134,6 +135,23 @@ def test_heartbeat_hält_knoten_frisch() -> None:
     assert coordinator.is_stale("inv1") is False
 
 
+def test_heartbeat_benachrichtigt_verfuegbarkeitslistener() -> None:
+    """A heartbeat refreshes entity availability after a stale transition."""
+    coordinator = make_coordinator(nodes=("inv1",))
+    with patch.object(coordinator, "async_set_updated_data") as updated:
+        coordinator._handle_message(_message("tsun/inv1/proxy", "{}"))
+    updated.assert_called_once()
+
+
+def test_heartbeat_unbekannter_knoten_bleibt_obergrenzte() -> None:
+    """Heartbeats without values cannot grow last-seen memory beyond MAX_NODES."""
+    coordinator = make_coordinator(nodes=())
+    for index in range(20):
+        coordinator._handle_message(_message(f"tsun/unknown{index:02d}/proxy", "{}"))
+    assert len(coordinator._last_seen) <= 16
+    assert len(coordinator._last_seen_wall) <= 16
+
+
 def test_veralteter_knoten_wird_erkannt() -> None:
     """Ohne Nachrichten wird ein Knoten nach dem Timeout als veraltet markiert."""
     coordinator = make_coordinator(nodes=("inv1",))
@@ -149,6 +167,36 @@ def test_knoten_obergrenze_greift() -> None:
             _message(f"tsun/node{index:02d}/inverter", '{"Rated_Power":800}')
         )
     assert len(coordinator.data) <= 16
+
+
+def test_ignorierte_knoten_fuegen_keine_last_seen_eintraege_hinzu() -> None:
+    """Rejected MQTT nodes must not grow the last-seen dictionaries."""
+    coordinator = make_coordinator(nodes=())
+    for index in range(20):
+        coordinator._handle_message(
+            _message(f"tsun/node{index:02d}/inverter", '{"Rated_Power":800}')
+        )
+    assert len(coordinator._last_seen) <= 16
+    assert len(coordinator._last_seen_wall) <= 16
+
+
+def test_stale_log_does_not_expose_node_id(caplog) -> None:
+    """Stale warnings use a pseudonym instead of a Y serial or MQTT node ID."""
+    coordinator = make_coordinator(nodes=("YSECRETDEVICE",))
+    coordinator._last_seen["YSECRETDEVICE"] = time.monotonic() - 500
+    caplog.set_level(logging.WARNING)
+    coordinator.log_when_stale("YSECRETDEVICE")
+    assert "YSECRETDEVICE" not in caplog.text
+    assert "node-" in caplog.text
+
+
+def test_stale_transition_logs_once() -> None:
+    """A stale node creates one warning and recovers without repeated logs."""
+    coordinator = make_coordinator(nodes=("inv1",))
+    coordinator._last_seen["inv1"] = time.monotonic() - 500
+    coordinator.log_when_stale("inv1")
+    coordinator.log_when_stale("inv1")
+    assert "inv1" in coordinator._stale_logged
 
 
 def test_konfigurierter_knoten_hat_vorrang() -> None:
@@ -270,6 +318,109 @@ def test_cloud_unknown_network_status_is_not_assumed_online() -> None:
     assert data["YTESTSERIAL001"].get("online") is None
 
 
+def test_cloud_multiple_inverters_create_separate_nodes() -> None:
+    """Multiple Y devices from one plant must remain separate cloud nodes."""
+
+    class _Cloud:
+        async def current_flow(self, station_id: int) -> dict[str, Any]:
+            return {"networkStatus": "NORMAL", "generationPower": 10}
+
+        async def devices(self, station_id: int) -> list[dict[str, Any]]:
+            return [
+                {"deviceId": 4711, "deviceSn": "YTESTSERIAL001", "deviceType": 15},
+                {"deviceId": 4712, "deviceSn": "YTESTSERIAL002", "deviceType": 15},
+            ]
+
+        async def device_data(self, station_id: int, device_id: int) -> dict[str, Any]:
+            rated = 800 if device_id == 4711 else 600
+            return {
+                "paramCategoryList": [
+                    {"fieldList": [{"storageName": "P_r1", "value": str(rated)}]}
+                ]
+            }
+
+        async def logger_info(self, device_id: int) -> list[dict[str, Any]]:
+            return []
+
+    coordinator = make_coordinator(nodes=())
+    coordinator.source = DATA_SOURCE_CLOUD
+    coordinator.entry = make_entry(
+        data={CONF_DATA_SOURCE: DATA_SOURCE_CLOUD, CONF_STATION_ID: 123456}
+    )
+    coordinator._cloud = cast(TsunCloudApi, _Cloud())
+
+    data = asyncio.run(coordinator._async_update_data())
+
+    assert set(data) == {"YTESTSERIAL001", "YTESTSERIAL002"}
+    assert data["YTESTSERIAL001"]["rated_power"] == 800
+    assert data["YTESTSERIAL002"]["rated_power"] == 600
+
+
+def test_cloud_inverter_count_is_capped() -> None:
+    """A malformed cloud device list cannot create unbounded coordinator nodes."""
+
+    class _Cloud:
+        async def current_flow(self, station_id: int) -> dict[str, Any]:
+            return {"networkStatus": "NORMAL", "generationPower": 10}
+
+        async def devices(self, station_id: int) -> list[dict[str, Any]]:
+            return [
+                {
+                    "deviceId": 4700 + index,
+                    "deviceSn": f"YTESTSERIAL{index:03d}",
+                    "deviceType": 15,
+                }
+                for index in range(40)
+            ]
+
+        async def device_data(self, station_id: int, device_id: int) -> dict[str, Any]:
+            return {}
+
+        async def logger_info(self, device_id: int) -> list[dict[str, Any]]:
+            return []
+
+    coordinator = make_coordinator(nodes=())
+    coordinator.source = DATA_SOURCE_CLOUD
+    coordinator.entry = make_entry(
+        data={CONF_DATA_SOURCE: DATA_SOURCE_CLOUD, CONF_STATION_ID: 123456}
+    )
+    coordinator._cloud = cast(TsunCloudApi, _Cloud())
+
+    data = asyncio.run(coordinator._async_update_data())
+
+    assert len(data) == 16
+
+
+def test_cloud_detail_auth_error_starts_reauth() -> None:
+    """A rejected token from a detail endpoint must trigger reauthentication."""
+
+    class _Cloud:
+        async def current_flow(self, station_id: int) -> dict[str, Any]:
+            return {"networkStatus": "NORMAL", "generationPower": 10}
+
+        async def devices(self, station_id: int) -> list[dict[str, Any]]:
+            return [{"deviceId": 4711, "deviceSn": "YTESTSERIAL001", "deviceType": 15}]
+
+        async def device_data(self, station_id: int, device_id: int) -> dict[str, Any]:
+            raise TsunAuthError("expired")
+
+        async def logger_info(self, device_id: int) -> list[dict[str, Any]]:
+            return []
+
+    coordinator = make_coordinator(nodes=())
+    coordinator.source = DATA_SOURCE_CLOUD
+    coordinator.entry = make_entry(
+        data={CONF_DATA_SOURCE: DATA_SOURCE_CLOUD, CONF_STATION_ID: 123456}
+    )
+    coordinator._cloud = cast(TsunCloudApi, _Cloud())
+
+    try:
+        asyncio.run(coordinator._async_update_data())
+    except ConfigEntryAuthFailed:
+        return
+    raise AssertionError("ConfigEntryAuthFailed expected")
+
+
 def test_cloud_number_accepts_only_scalar_numbers() -> None:
     """Unbekannte Listen/Objekte und nicht-numerische Strings werden verworfen."""
     assert _cloud_number("10.5") == 10.5
@@ -278,6 +429,7 @@ def test_cloud_number_accepts_only_scalar_numbers() -> None:
     assert _cloud_number([1, 2]) is None
     assert _cloud_number("n/a") is None
     assert _cloud_number(True) is None
+    assert _cloud_number(10**400) is None
 
 
 def test_flatten_device_detail_maps_verified_mppt_fields() -> None:

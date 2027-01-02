@@ -17,7 +17,10 @@ from custom_components.tsun.const import (
     DOMAIN,
     VERSION,
 )
-from custom_components.tsun.diagnostics import async_get_config_entry_diagnostics
+from custom_components.tsun.diagnostics import (
+    _pseudonymize_node_id,
+    async_get_config_entry_diagnostics,
+)
 from custom_components.tsun.entity import TsunEntity
 from custom_components.tsun.sensor import TsunSensor
 from custom_components.tsun.tests.helpers import make_coordinator, make_entry, spec
@@ -110,6 +113,13 @@ def test_diagnostics_redaction() -> None:
     assert result["version"] == VERSION
     assert "inv_1" not in result["nodes"]
     assert all(str(key).startswith("node-") for key in result["nodes"])
+
+
+def test_diagnostics_node_id_is_entry_scoped() -> None:
+    """Node pseudonyms differ across entries and remain stable within one entry."""
+    first = _pseudonymize_node_id("entry-a", "Y123")
+    assert first == _pseudonymize_node_id("entry-a", "Y123")
+    assert first != _pseudonymize_node_id("entry-b", "Y123")
 
 
 def test_migration_entfernt_legacy_schluessel() -> None:
