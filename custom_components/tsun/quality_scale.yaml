@@ -49,7 +49,7 @@ rules:
   reauthentication-flow: done
   test-coverage:
     status: todo
-    comment: The measured integration coverage is 69 percent in the Windows test environment; increase it before a Silver claim.
+    comment: The measured integration coverage is 71 percent in the WSL test environment; increase it before a Silver claim.
 
   # Gold
   devices: done

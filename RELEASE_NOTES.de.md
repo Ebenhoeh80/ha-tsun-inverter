@@ -1,5 +1,13 @@
 # TSUN Inverter - Release-Hinweise
 
+## 0.5.7 - 02.01.2027
+
+- **Version:** 0.5.7
+- **Hauptänderungen:** begrenzte MQTT-Payload-/Heartbeat-Speichernutzung, transiente Cloud-Retrys, Reauth-Weiterleitung aus Detailabfragen, separate Cloud-Wechselrichterknoten, eintragsbezogene Diagnostics-Pseudonyme und strengere numerische Prüfung.
+- **Security:** keine Geräteschreib- oder MQTT-Publish-Pfade; Stale-Logs verwenden Pseudonyme und Cloud-Knotenwachstum ist auf 16 begrenzt.
+- **Verifikation:** 111 Tests lokal bestanden; Coverage 71 %; Ruff, Ruff-Format und MyPy grün.
+- **Release-Gremium:** Integration/Architektur bedingtes GO nach dem finalen Commit; Live-/HAOS-Readback ausstehend; Security/API-GO für die priorisierten Blocker; Gesamtstatus ENTWURF bis Live-Deployment und Readback abgeschlossen sind.
+
 ## 0.5.6 - 02.01.2027
 
 - **Version:** 0.5.6

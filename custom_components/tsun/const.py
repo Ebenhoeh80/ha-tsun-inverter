@@ -44,6 +44,7 @@ PROXY_NODE = "proxy"
 # erzeugt. Bestehende Knoten werden nie entfernt (A-33).
 MAX_NODES = 16
 MAX_PAYLOAD_DEPTH = 8
+MAX_PAYLOAD_SIZE = 64 * 1024
 # Upstream-Datenintervall 300 s, Heartbeat 120 s. 420 s lässt Toleranz für
 # Nordpole/Kurzwelle, ohne einen echten Ausfall zu kaschieren (A-21).
 STALE_TIMEOUT_SECONDS = 420
@@ -64,5 +65,5 @@ UNIT_KILO_WATT_HOUR = "kWh"
 UNIT_COUNT = "count"
 
 LOGGER = "custom_components.tsun"
-VERSION = "0.5.6"
+VERSION = "0.5.7"
 DEFAULT_VERSION = VERSION

@@ -60,32 +60,50 @@ class TsunCloudApi:
         self._token_lock = asyncio.Lock()
 
     async def _token_request(self, data: dict[str, Any]) -> None:
-        try:
-            async with self._session.post(
-                f"{BASE_URL}/oauth2-s/oauth/token",
-                data=data,
-                headers={"User-Agent": USER_AGENT},
-                timeout=aiohttp.ClientTimeout(total=REQUEST_TIMEOUT),
-            ) as response:
-                status = response.status
-                body = await response.json(content_type=None)
-        except (TimeoutError, aiohttp.ClientError, ValueError) as err:
-            raise TsunCloudError("Cannot reach the TSUN cloud") from err
+        for attempt in (1, 2, 3):
+            try:
+                async with self._session.post(
+                    f"{BASE_URL}/oauth2-s/oauth/token",
+                    data=data,
+                    headers={"User-Agent": USER_AGENT},
+                    timeout=aiohttp.ClientTimeout(total=REQUEST_TIMEOUT),
+                ) as response:
+                    status = response.status
+                    body = await response.json(content_type=None)
+            except (TimeoutError, aiohttp.ClientError, ValueError) as err:
+                if attempt < 3:
+                    await asyncio.sleep(0.1 * attempt)
+                    continue
+                raise TsunCloudError("Cannot reach the TSUN cloud") from err
 
-        if not isinstance(body, dict) or "access_token" not in body:
             if status in (400, 401, 403):
                 raise TsunAuthError("TSUN cloud rejected the login")
-            raise TsunCloudError(
-                f"Unexpected TSUN cloud login response (HTTP {status})",
-                http_status=status,
-            )
-        self._access = body["access_token"]
-        self._refresh = body.get("refresh_token")
-        try:
-            expires_in = int(body.get("expires_in", 3600))
-        except (TypeError, ValueError):
-            expires_in = 3600
-        self._expires = time.time() + expires_in - 300
+            if status >= 500 and attempt < 3:
+                await asyncio.sleep(0.1 * attempt)
+                continue
+            if not isinstance(body, dict) or "access_token" not in body:
+                raise TsunCloudError(
+                    f"Unexpected TSUN cloud login response (HTTP {status})",
+                    http_status=status,
+                )
+            access = body["access_token"]
+            if not isinstance(access, str) or not access.strip():
+                raise TsunCloudError(
+                    f"Unexpected TSUN cloud login response (HTTP {status})",
+                    http_status=status,
+                )
+            refresh = body.get("refresh_token")
+            self._access = access
+            self._refresh = refresh if isinstance(refresh, str) and refresh else None
+            try:
+                expires_in = int(body.get("expires_in", 3600))
+                if expires_in <= 0:
+                    expires_in = 3600
+                expires_in = min(expires_in, 31_536_000)
+            except (TypeError, ValueError, OverflowError):
+                expires_in = 3600
+            self._expires = time.time() + expires_in - 300
+            return
 
     async def login(self) -> None:
         await self._token_request(
@@ -118,7 +136,7 @@ class TsunCloudApi:
             await self.login()
 
     async def _request(self, method: str, path: str, **kwargs: Any) -> Any:
-        for attempt in (1, 2):
+        for attempt in (1, 2, 3):
             await self._ensure_token()
             access = self._access
             try:
@@ -132,20 +150,33 @@ class TsunCloudApi:
                     timeout=aiohttp.ClientTimeout(total=REQUEST_TIMEOUT),
                     **kwargs,
                 ) as response:
-                    if response.status == 401 and attempt == 1:
+                    if response.status == 401:
                         if self._access == access:
                             self._access = None
-                        continue
-                    if response.status == 401:
+                        if attempt < 3:
+                            continue
                         raise TsunAuthError("TSUN cloud token was rejected")
+                    if response.status == 429 or response.status >= 500:
+                        if attempt < 3:
+                            await asyncio.sleep(0.1 * attempt)
+                            continue
+                        raise TsunCloudError(
+                            f"TSUN cloud request failed (HTTP {response.status})",
+                            http_status=response.status,
+                        )
                     if response.status != 200:
                         raise TsunCloudError(
                             f"TSUN cloud request failed (HTTP {response.status})",
                             http_status=response.status,
                         )
                     return await response.json(content_type=None)
-            except (TimeoutError, aiohttp.ClientError, ValueError) as err:
+            except (TimeoutError, aiohttp.ClientError) as err:
+                if attempt < 3:
+                    await asyncio.sleep(0.1 * attempt)
+                    continue
                 raise TsunCloudError(f"Cannot reach the TSUN cloud: {err}") from err
+            except ValueError as err:
+                raise TsunCloudError("TSUN cloud returned invalid JSON") from err
         raise TsunCloudError("TSUN cloud request failed after retry")
 
     async def stations(self) -> list[dict[str, Any]]:

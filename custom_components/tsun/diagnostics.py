@@ -35,9 +35,10 @@ _TO_REDACT = {
 }
 
 
-def _pseudonymize_node_id(node_id: str) -> str:
-    """Return a stable, non-reversible diagnostic key for a node."""
-    return f"node-{hashlib.sha256(node_id.encode()).hexdigest()[:12]}"
+def _pseudonymize_node_id(entry_id: str, node_id: str) -> str:
+    """Return a stable diagnostic key scoped to the config entry."""
+    material = f"{entry_id}\0{node_id}".encode()
+    return f"node-{hashlib.sha256(material).hexdigest()[:16]}"
 
 
 async def async_get_config_entry_diagnostics(
@@ -55,7 +56,7 @@ async def async_get_config_entry_diagnostics(
     node_details: dict[str, Any] = {}
     for node_id, values in sorted(nodes.items()):
         seen = coordinator.last_seen_wall(node_id)
-        diagnostic_node_id = _pseudonymize_node_id(node_id)
+        diagnostic_node_id = _pseudonymize_node_id(entry.entry_id, node_id)
         node_details[diagnostic_node_id] = {
             "values": async_redact_data(dict(values), {"station_name"}),
             "last_seen": datetime.fromtimestamp(seen, UTC).isoformat()

@@ -2,6 +2,14 @@ Deutsche Fassung: [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 # TSUN Inverter - Release Notes
 
+## 0.5.7 - 2027-01-02
+
+- **Version:** 0.5.7
+- **Main changes:** bounded MQTT payload/heartbeat memory, transient cloud retries, reauth propagation for detail endpoints, separate cloud inverter nodes, entry-scoped diagnostics pseudonyms and stricter numeric validation.
+- **Security:** no device writes or MQTT publish; stale logs use pseudonyms and cloud node growth is capped at 16.
+- **Verification:** 111 tests pass locally; coverage 71 percent; Ruff, Ruff format and MyPy pass.
+- **Release gremium:** Integration/Architecture conditional GO after the final commit; Live/HAOS readback pending; Security/API GO for the prioritized blockers; Overall status DRAFT until live deployment and Readback complete.
+
 ## 0.5.6 - 2027-01-02
 
 - **Version:** 0.5.6

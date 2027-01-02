@@ -50,4 +50,7 @@ class TsunEntity(CoordinatorEntity[TsunCoordinator]):
         Ohne Last-Seen-Prüfung bleiben Entitäten nach einem Proxy-/Broker-
         Ausfall dauerhaft ``available`` und zeigen veraltete Werte (A-21).
         """
-        return super().available and not self.coordinator.is_stale(self.node_id)
+        if self.coordinator.is_stale(self.node_id):
+            self.coordinator.log_when_stale(self.node_id)
+            return False
+        return super().available
